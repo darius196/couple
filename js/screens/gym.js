@@ -128,7 +128,7 @@ export function Gym() {
         <p class="gy-key small"><span><i class="solid"></i> steht fest</span>${[s.me, s.partner].filter(Boolean).map(m => html`<span key=${m.id}><i class=${'open ' + m.ink}></i> ${m.name} schlägt vor</span>`)}</p></div>`}
     <div class="row gy-nav"><button type="button" class="btn" onClick=${() => go(-1)}>${week ? 'Vorige Woche' : 'Voriger Monat'}</button><button type="button" class="btn" onClick=${() => go(1)}>${week ? 'Nächste Woche' : 'Nächster Monat'}</button>
       ${!here && html`<button type="button" class="btn plain" onClick=${() => setDay(today)}>Zu heute</button>`}</div>
-    <section class="gy-sum">${been + ahead > 0 && html`<p>${been ? `Im ${month} wart ihr ${often(been)} zusammen dort` : `Im ${month} ${ahead === 1 ? 'steht ein Training' : `stehen ${ahead} Trainings`} an`}${been && ahead ? `, ${often(ahead)} habt ihr noch vor.` : '.'}</p>`}
+    <section class="gy-sum">${been + ahead > 0 && html`<p>${been ? `Im ${month} wart ihr ${often(been)} zusammen dort` : `Im ${month} ${ahead === 1 ? 'steht ein Training' : `stehen ${ahead} Trainings`} an`}${been && ahead ? `, ${ahead === 1 ? 'ein Training steht' : `${ahead} Trainings stehen`} noch an.` : '.'}</p>`}
       <p>Feste Termine können automatisch in eurem Apple Kalender landen. <a href="#/einstellungen">Kalender-Abo einrichten</a></p></section>
     ${open && html`<${Detail} key=${open.id} row=${open} onClose=${() => setOpen(null)} onForm=${toForm} />`}
     ${form && html`<${Form} row=${form.row} day=${form.day} counter=${form.counter} onClose=${() => setForm(null)} />`}</div>`;

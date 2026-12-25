@@ -60,22 +60,23 @@ export function createGithub(opt = {}) {
     if (res.status === 409 || res.status === 422) throw new Fail('conflict', 'Gerade wurde gleichzeitig gespeichert. Versuch es noch mal.', res.status);
     throw new Fail('server', 'GitHub antwortet gerade nicht richtig. Es wird weiter versucht.', res.status);
   }
+  const read = p => p.catch(() => { throw new Fail('net', TXT.net); }); // Inhalt brach mitten im Laden ab
   async function tree(key, etag) {
     const res = await req(key.t, 'GET', `/repos/${key.r}/git/trees/HEAD?recursive=1`, { etag, ok: [304, 409] });
     if (res.status === 304) return null;
     if (res.status === 409) return { files: [], etag: null }; // leeres Repo
-    const j = await res.json();
+    const j = await read(res.json());
     return { etag: res.headers.get('etag'), files: j.tree.filter(f => f.type === 'blob' && f.path.startsWith('d/')).map(f => ({ path: f.path, sha: f.sha })) };
   }
   const blob = async (key, f) => {
     const res = await req(key.t, 'GET', `/repos/${key.r}/git/blobs/${f.sha}`, { accept: 'application/vnd.github.raw+json' });
-    const bytes = new Uint8Array(await res.arrayBuffer());
+    const bytes = new Uint8Array(await read(res.arrayBuffer()));
     try { return await unseal(key.k, f.path, bytes); } catch { throw new Fail('broken', TXT.broken); }
   };
   async function put(key, path, rows, sha, keepalive) {
     const content = toB64(await seal(key.k, path, rows));
     const res = await req(key.t, 'PUT', `/repos/${key.r}/contents/${path}`, { body: { message: 'bby', content, ...(sha ? { sha } : {}) }, keepalive: keepalive && content.length < 5e4 });
-    return (await res.json()).content.sha;
+    return (await read(res.json())).content.sha;
   }
 
   // ---------- Lokaler Stand ----------
@@ -152,7 +153,7 @@ export function createGithub(opt = {}) {
       for (const [k, r] of a) if (!b.has(k)) events.push([t, 'DELETE', { ...r }]);
       for (const [k, r] of b) if (!a.has(k)) events.push([t, 'INSERT', { ...r }]); else if (!same(a.get(k), r)) events.push([t, 'UPDATE', { ...r }]);
     });
-    if (events.some(e => e[0] === 'gym') && s.calMine > now() - 60000) touchCalendar(s); // beide änderten gleichzeitig: Abo noch mal schreiben
+    if (events.some(e => e[0] === 'gym')) { s.calSent = null; if (s.calMine > now() - 60000) touchCalendar(s); } // beide änderten gleichzeitig: Abo noch mal schreiben
     if (!s.handlers.size || !events.length) return;
     if (events.length > 40) s.handlers.forEach(h => h.resync()); else for (const e of events) s.handlers.forEach(h => h.change(...e));
   }
@@ -178,11 +179,14 @@ export function createGithub(opt = {}) {
   async function pull(s, fresh) {
     const tr = await tree(s.key, fresh ? null : s.etag);
     if (!tr || !alive(s) && !s.trial) return;
+    const shas = new Map(tr.files.map(f => [f.path.slice(2), f.sha]));
+    for (const [n, sha] of s.bad) if (shas.get(n) !== sha) s.bad.delete(n); // ersetzt oder repariert
+    for (const [n, f] of Object.entries(s.files)) if (f.sha && !shas.has(n)) f.sha = null; // im Repo gelöscht: beim nächsten Senden neu anlegen
     const want = tr.files.filter(f => PATH.test(f.path)).map(f => ({ ...f, name: f.path.slice(2) })).filter(f => s.files[f.name]?.sha !== f.sha && s.bad.get(f.name) !== f.sha);
     const got = await Promise.all(want.map(async f => { try { return { f, rows: await blob(s.key, f) }; } catch (e) { if (e.kind !== 'broken') throw e; return { f }; } }));
     if (!alive(s) && !s.trial) return;
     const good = got.filter(g => g.rows && typeof g.rows === 'object');
-    for (const g of got) if (!good.includes(g)) s.bad.set(g.f.name, g.f.sha); else s.bad.delete(g.f.name);
+    for (const g of got) if (!good.includes(g)) s.bad.set(g.f.name, g.f.sha);
     for (const g of good) file(s, g.f.name).sha = g.f.sha;
     s.full = true; s.etag = tr.etag;
     mergeIn(s, Object.fromEntries(good.map(g => [g.f.name, g.rows])));
@@ -223,9 +227,11 @@ export function createGithub(opt = {}) {
     return locked(s, async () => {
       if (!alive(s) || revoked || now() < s.until) return;
       try {
-        await push(s, keepalive);
+        let late;
+        try { await push(s, keepalive); } catch (e) { if (only || !['denied', 'conflict', 'missing'].includes(e.kind)) throw e; late = e; } // Lesen geht vielleicht trotzdem
         if (!only || s.cal && hurry) await pull(s);
         if (alive(s) && s.cal && !dirtyOf(s).length && (hurry || now() >= s.calAt)) await patchCalendar(s);
+        if (late) throw late;
         s.online = true; s.fails = 0; s.error = s.bad.size ? TXT.broken : null;
       } catch (e) {
         if (!alive(s)) return;
@@ -257,10 +263,11 @@ export function createGithub(opt = {}) {
   async function checkRepo(token, repo) {
     if (!/^[\x21-\x7e]{10,}$/.test(token)) throw new Error('Das Token fehlt oder ist unvollständig. Kopier es noch einmal ganz.');
     if (/^gh[a-z]_/.test(token)) throw new Error('Das ist ein klassisches Token mit Zugriff auf alle deine Repos. Erstell bitte ein „fine-grained“ Token nur für dieses Repo.');
-    const j = await (await req(token, 'GET', `/repos/${repo}`)).json();
+    const j = await read((await req(token, 'GET', `/repos/${repo}`)).json());
     if (j.private !== true) throw new Error('Dieses Repo ist öffentlich. Stell es auf GitHub zuerst auf „Private“ und versuch es dann noch mal.');
     if (j.permissions?.push === false) throw new Error(TXT.write);
   }
+  const modern = () => { if (typeof DecompressionStream === 'undefined' || !AbortSignal.timeout) throw new Error('Dieser Browser ist zu alt. Aktualisiere dein Gerät, auf dem iPhone mindestens auf iOS 16.4.'); };
   const setupError = e => { if (e.kind === 'auth') throw new Error('GitHub kennt dieses Token nicht. Kopier es noch einmal ganz.'); throw e; };
   const readSetup = () => { try { const o = JSON.parse(storage.getItem(SETUP)); return parseKey(o.blue).k && parseKey(o.orange).k && INKS.includes(o.me) ? o : null; } catch { return null; } };
   const both = (r, t, k) => Object.fromEntries(INKS.map(m => [m, makeKey({ r, t, k, m })]));
@@ -281,12 +288,13 @@ export function createGithub(opt = {}) {
       const s = S;
       if (again || !s.full) {
         try { await locked(s, () => pull(s, true)); revoked = false; s.online = true; s.error = s.bad.size ? TXT.broken : null; }
-        catch (e) { if (e.kind === 'auth') { revoked = true; tell(); return null; } if (!s.full) throw e; }
+        catch (e) { if (e.kind === 'auth') { revoked = true; tell(); return null; } if (!s.full) throw e; revoked = false; }
       }
       notice = null; tell();
       return S === s ? s.me : self.session();
     },
     async signIn(text) {
+      modern();
       const key = parseKey(text), raw = makeKey(key), s = open(raw);
       s.trial = true;
       let count;
@@ -359,7 +367,7 @@ export function createGithub(opt = {}) {
           try { await req(s.key.t, 'PATCH', `/gists/${c.gist_id}`, { body: body() }); s.calError = null; tell(); return c.calendar_url; }
           catch (e) { if (e.kind !== 'missing') throw e; } // Gist gelöscht: neu anlegen
         }
-        const g = await (await req(s.key.t, 'POST', '/gists', { body: { ...body(), public: false } })).json();
+        const g = await read((await req(s.key.t, 'POST', '/gists', { body: { ...body(), public: false } })).json());
         const url = `https://gist.githubusercontent.com/${g.owner.login}/${g.id}/raw/gym.ics`;
         await self.update('couple', 1, { gist_id: g.id, calendar_url: url });
         s.calError = null; tell();
@@ -381,6 +389,7 @@ export function createGithub(opt = {}) {
     whoami: () => S?.me || null,
     openSetup: () => readSetup(), // Schlüssel einer Einrichtung, die noch nicht abgeschlossen wurde
     async setup({ token, repo, names, start_date, me }) {
+      modern();
       token = String(token || '').trim(); repo = cleanRepo(repo);
       const name = { blue: names?.blue?.trim(), orange: names?.orange?.trim() };
       if (!name.blue || !name.orange) throw new Error('Tragt bitte beide Namen ein.');
@@ -391,7 +400,7 @@ export function createGithub(opt = {}) {
       const files = (await tree({ r: repo, t: token })).files;
       const k = resume || newDataKey(), key = { r: repo, t: token, k };
       if (files.length) { // nur eine eigene, abgebrochene Einrichtung darf fortgesetzt werden
-        try { if (!resume) throw 0; for (const f of files) await blob(key, f); } catch (e) { if (e?.kind && e.kind !== 'broken') throw e; throw new Error('In diesem Repo liegen schon bby-Daten. Melde dich mit deinem vorhandenen Schlüssel an.'); }
+        try { if (!resume || files.some(f => !/\/(members|couple)$/.test(f.path))) throw 0; for (const f of files) await blob(key, f); } catch (e) { if (e?.kind && e.kind !== 'broken') throw e; throw new Error('In diesem Repo liegen schon bby-Daten. Melde dich mit deinem vorhandenen Schlüssel an.'); }
       }
       const keys = both(repo, token, k), t = now(), at = iso();
       try { storage.setItem(SETUP, JSON.stringify({ ...keys, me, names: name })); } catch { /* geht auch ohne */ }

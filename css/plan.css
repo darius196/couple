@@ -1,6 +1,7 @@
 /* gemeinsam für die Planungsseiten */
 .pl-err,.pl-note{padding:12px 14px;border:var(--line);background:var(--sheet);border-radius:4px}.pl-err{font-weight:650;border-width:3px}
 .pl-leave{border-top:var(--line);padding-top:14px;font-weight:650}
+.pl-last{scroll-margin-bottom:24px}
 .pl-foot{padding-top:4px}
 .pl-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pl-pair>*{min-width:0}
 .field textarea.pl-low{min-height:76px}

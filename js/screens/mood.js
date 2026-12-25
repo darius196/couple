@@ -12,7 +12,7 @@ export function useNow(at = []) {
     const plan = () => { clearTimeout(t); const n = Date.now();
       t = setTimeout(tick, Math.min(new Date(n).setHours(24, 0, 0, 0), n + 6e4, ...at.filter(x => x > n)) - n + 30); };
     const back = () => { if (!document.hidden) tick(); };
-    plan(); document.addEventListener('visibilitychange', back); addEventListener('pageshow', back); addEventListener('focus', back);
+    tick(); document.addEventListener('visibilitychange', back); addEventListener('pageshow', back); addEventListener('focus', back);
     return () => { clearTimeout(t); document.removeEventListener('visibilitychange', back); removeEventListener('pageshow', back); removeEventListener('focus', back); };
   }, [at.join()]);
   return now;

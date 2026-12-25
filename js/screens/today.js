@@ -36,7 +36,7 @@ export function MilestonePopup({ today }) {
 function Hero({ today, off }) {
   const s = useStore(), start = s.couple.start_date, [v, setV] = useState(''), [busy, setBusy] = useState(false);
   if (!start) { const save = async e => { e.preventDefault(); if (!v || v > today) return; setBusy(true); await run(() => s.update('couple', 1, { start_date: v })); setBusy(false); };
-    return html`<header class="e-hero first"><h1>Seit wann seid ihr zusammen?</h1><p>Ab diesem Tag zählt die große Zahl, die hier jeden Morgen steht.</p>
+    return html`<header class="e-hero start"><h1>Seit wann seid ihr zusammen?</h1><p>Ab diesem Tag zählt die große Zahl, die hier jeden Morgen steht.</p>
       <form class="row" onSubmit=${save}><label class="field"><span>Euer erster Tag</span><input type="date" max=${today} value=${v} onInput=${e => setV(e.target.value)} /></label>
       <button class="btn main" disabled=${!v || v > today || busy}>Loszählen</button></form></header>`; }
   const n = Math.abs(daysBetween(start, today)), future = start > today, m = milestoneState(start, today);
@@ -83,6 +83,7 @@ function Rail() {
       return html`<li key=${n.id}><a href="#/notizen">${n.title && html`<strong>${n.title}</strong>`}
         ${lines.slice(0, 5).map((l, i) => { const m = l.match(/^\[( |x)\] ?(.*)$/i); return html`<span key=${i} class=${m ? 'chk' + (m[1] === ' ' ? '' : ' done') : ''}>${m ? html`<i aria-hidden="true"></i>${m[2]}` : l}</span>`; })}
         ${lines.length > 5 && html`<small>und ${lines.length - 5} weitere</small>`}${by && html`<span class="by"><${Who} member=${by} /></span>`}</a></li>`; })}</ul>`}
+    ${!notes.length && html`<p class="soft">Noch hängt hier nichts. Was ihr anheftet, seht ihr beide sofort.</p>`}
     ${add && html`<${NewNote} onClose=${() => setAdd(false)} />`}</section>`;
 }
 
@@ -92,8 +93,11 @@ export function Today() {
   const letters = dueLetters(s, now), asks = s.rows('gym').filter(g => g.status === 'proposed' && g.proposed_by !== s.userId && Date.parse(g.starts_at) > now).sort((a, b) => a.starts_at < b.starts_at ? -1 : 1);
   // Reihenfolge nur beim Öffnen und am neuen Tag festlegen, damit nach dem Antippen nichts springt
   const order = useRef({}); if (order.current.day !== today) order.current = { day: today, todo: !mine || !q.mine || letters.length + asks.length > 0, moodFirst: !mine || !!q.mine };
+  // Nach dem Eintragen verschwindet die Auswahl: Tastaturfokus auf den Link zum Ändern setzen
+  const moodLink = useRef(), had = useRef(!!mine);
+  useEffect(() => { if (mine && !had.current && document.activeElement === document.body) moodLink.current?.focus({ preventScroll: true }); had.current = !!mine; }, [!!mine]);
   const rows = agenda(s, now, today), { todo, moodFirst } = order.current;
-  const mood = html`<section key="mood" class="e-now"><h2>${mine ? html`<a href="#/stimmung">Stimmung</a>` : 'Wie geht es dir heute?'}</h2>
+  const mood = html`<section key="mood" class="e-now"><h2>${mine ? html`<a ref=${moodLink} href="#/stimmung">Stimmung</a>` : 'Wie geht es dir heute?'}</h2>
     ${mine ? html`<ul class="e-pair"><${MoodLine} member=${s.me} mood=${mine} me />${theirs ? html`<${MoodLine} member=${s.partner} mood=${theirs} />` : s.partner && html`<li class="soft">${s.partner.name} hat noch nichts eingetragen.</li>`}</ul>`
       : html`<${MoodPicker} day=${today} />${theirs && html`<ul class="e-pair"><${MoodLine} member=${s.partner} mood=${theirs} /></ul>`}`}</section>`;
   const ask = html`<section key="ask" class="e-now"><p class="soft"><a href="#/fragen">Frage des Tages</a></p><h2 class="e-ask">${askFor(s, today)}</h2><${Answer} key=${today} day=${today} /></section>`;

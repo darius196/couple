@@ -23,11 +23,12 @@ export const Who = ({ member }) => member
   ? html`<span class=${'who ' + member.ink} title=${member.name} aria-label=${member.name}>${[...member.name][0]?.toUpperCase()}</span>`
   : html`<span class="who both">beide</span>`;
 export function Sheet({ title, onClose, children }) {
-  const ref = useRef();
+  const ref = useRef(), down = useRef();
   useEffect(() => { const d = ref.current; d.showModal(); document.documentElement.style.overflow = 'hidden';
     return () => { document.documentElement.style.overflow = ''; d.open && d.close(); }; }, []);
   return html`<dialog class="sheet" ref=${ref} aria-label=${title} onCancel=${e => { e.preventDefault(); onClose(); }}
-    onClick=${e => e.target === ref.current && onClose()}><div>
+    onPointerDown=${e => { down.current = e.target; }}
+    onClick=${e => e.target === ref.current && down.current === ref.current && onClose()}><div>
     <header><h2>${title}</h2><button type="button" class="btn plain" onClick=${onClose}>Schließen</button></header>${children}</div></dialog>`;
 }
 export const Field = ({ label, hint, children }) => html`<label class="field"><span>${label}</span>${children}${hint && html`<small class="soft">${hint}</small>`}</label>`;

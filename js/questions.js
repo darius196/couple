@@ -16,7 +16,7 @@ Wann hat {x} dich zuletzt überrascht?
 Welches Foto von euch würdest du ausdrucken und an den Kühlschrank hängen?
 Welcher verregnete Tag mit {x} war besser als jeder sonnige?
 Was war das erste Geschenk, und was hast du wirklich davon gehalten?
-Wo wart ihr zusammen so richtig verloren?
+Wo habt ihr euch zusammen so richtig verlaufen?
 Was hat {x} einmal für dich getan, ohne zu wissen, wie wichtig es war?
 Welchen Satz von {x} hast du bis heute im Ohr?
 Wann warst du zum ersten Mal vor {x} krank, und wie lief das?
@@ -54,7 +54,7 @@ Welches Tier wäre {x} beim Frühstück?
 Was wäre der ehrliche Titel eures Films?
 Wer von euch überlebt die Zombie-Apokalypse länger, und wodurch?
 Welches Verbrechen würdet ihr gemeinsam am elegantesten hinbekommen?
-Für welche völlig nutzlose Disziplin hätte {x} eine Goldmedaille verdient?
+In welcher völlig nutzlosen Disziplin hätte {x} eine Goldmedaille verdient?
 Welches Geräusch macht {x}, ohne es zu merken?
 Was dürfte in eurem gemeinsamen Restaurant auf keinen Fall auf der Karte stehen?
 Wie würde ein Sportreporter {x} beim Aufstehen kommentieren?
@@ -70,7 +70,7 @@ Welche Schlagzeile würde die Lokalzeitung über euch drucken?
 Welchen Einkauf bereust du mit einem Lächeln?
 Bei welchem Spiel wird {x} unausstehlich?
 Was lädst du dir am Buffet zuerst auf den Teller, ganz ohne Scham?
-Welche Figur aus einer Serie hätte bei euch keine Woche gewohnt?
+Welche Serienfigur würde es bei euch keine Woche aushalten?
 Was glaubt {x} zu können und kann es eher nicht?
 Was glaubst du zu können und kannst es eher nicht?
 Wie würde dein Handy dich beschreiben?
@@ -149,7 +149,7 @@ Wie sieht eure Küche in zehn Jahren aus?
 Was möchtest du können, wenn du vierzig, fünfzig oder sechzig bist?
 Welches Fest würdest du gern einmal selbst ausrichten?
 Welche Reise macht ihr, wenn Geld keine Rolle spielt?
-Und welche Reise macht ihr mit hundert Euro?
+Welche Reise macht ihr mit hundert Euro?
 Was wollt ihr euren Enkeln, Nichten oder Nachbarskindern einmal erzählen?
 Welches gemeinsame Projekt reizt dich, obwohl es Arbeit macht?
 Welche Tradition sollte es nur bei euch geben?
@@ -164,7 +164,7 @@ Wie viel Abenteuer und wie viel Ruhe brauchst du im nächsten Jahr?
 Was würdest du kündigen, wenn du morgen könntest?
 In welchem Haus, das du schon einmal gesehen hast, würdest du wohnen wollen?
 Welche Sorge um die Zukunft könnt ihr euch teilen?
-Mit welchem anderen Paar möchtet ihr alt befreundet sein?
+Mit welchem anderen Paar möchtet ihr auch im Alter noch befreundet sein?
 Was nimmst du aus diesem Monat mit in den nächsten?
 Welches Ziel von {x} würdest du gern unterstützen, und wie?
 Was soll in fünf Jahren noch genauso sein wie heute?
@@ -177,11 +177,11 @@ Welcher Kuss ist dir im Gedächtnis geblieben?
 Was trägt {x}, wenn du nicht mehr wegschauen kannst?
 Welche Berührung im Vorbeigehen magst du am liebsten?
 Womit könnte {x} dich heute Abend um den Finger wickeln?
-Lieber lange vorfreuen oder spontan überrascht werden?
+Was magst du lieber: lange Vorfreude oder eine spontane Überraschung?
 Was war euer romantischster Moment, der gar nicht so geplant war?
 Welches Kompliment von {x} hat dich rot werden lassen?
 Bei welchem Blick von {x} weißt du sofort Bescheid?
-Welche Verabredung würdest du gern als Fremde nachspielen?
+Bei welcher Verabredung würdest du gern noch einmal so tun, als würdet ihr euch nicht kennen?
 Wie flirtest du mit {x}, ohne dass andere es merken?
 Licht an, Licht aus oder Kerze, und warum?
 Was sollte {x} dir öfter ins Ohr sagen?
@@ -198,7 +198,7 @@ Welche Sprache würdest du über Nacht gern können?
 Ihr eröffnet einen Laden. Was verkauft ihr, und wer steht hinter der Kasse?
 Welches Museum bräuchte die Welt noch, und was hinge von euch darin?
 Ihr gewinnt 500 Euro, die bis morgen weg sein müssen. Wofür?
-Welches Problem würde {x} als Bundeskanzler zuerst lösen?
+Welches Problem würde {x} im Kanzleramt zuerst lösen?
 Welche Szene aus eurem Leben gehört auf eine Briefmarke?
 Was hat {x} dir beigebracht?
 Welche Eigenart von {x} hat dich erst irritiert und fehlt dir jetzt, wenn ihr getrennt seid?
@@ -207,7 +207,7 @@ Was machst du, wenn du {x} vermisst?
 Was würdest du {x} heute abnehmen, wenn du könntest?
 Welche Stärke von {x} wird von anderen übersehen?
 Was habt ihr zusammen geschafft, das du allein nicht hinbekommen hättest?
-Worauf wärst du ohne {x} nie gekommen?
+Auf welche Idee wärst du ohne {x} nie gekommen?
 Welches kleine Ritual zwischen euch darf nie aufhören?
 Was war diese Woche dein schönster Moment mit {x}?
 Wofür hast du dich bei {x} noch nicht bedankt?`.split('\n');

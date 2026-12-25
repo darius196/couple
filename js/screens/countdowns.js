@@ -1,8 +1,9 @@
 import { html, useState } from '../../vendor/preact.js';
 import { useStore } from '../store.js';
-import { Choice, Confirm, Field, Print, Sheet, run } from '../ui.js';
+import { Choice, Confirm, Field, Print } from '../ui.js';
 import { addMonths, addDays, daysBetween, fmtDay, inDays, nextYearly, toDay } from '../dates.js';
 import { milestones, milestoneState } from '../milestones.js';
+import { diff, FormSheet, Gone, Tick, useForm } from './board.js';
 import { useToday } from './mood.js';
 
 const KINDS = [['urlaub', 'Urlaub'], ['jahrestag', 'Jahrestag'], ['geburtstag', 'Geburtstag'], ['anderes', 'Anderes']];
@@ -15,22 +16,17 @@ export function upcoming(s, today) {
   return list.sort((a, b) => a.next < b.next ? -1 : a.next > b.next ? 1 : 0);
 }
 function Edit({ item, onClose }) {
-  const s = useStore(), [f, setF] = useState({ title: item.title || '', day: item.day || '', kind: item.kind || 'urlaub', yearly: !!item.yearly }), [err, setErr] = useState(''), [busy, setBusy] = useState(false);
-  const set = p => setF(x => ({ ...x, ...p }));
-  const save = async e => { e.preventDefault(); if (busy) return;
-    if (!f.title.trim()) return setErr('Worauf zählt ihr? Gib dem Blatt einen Namen.');
-    if (!f.day) return setErr('Es fehlt noch der Tag.');
-    if (!item.id && !f.yearly && f.day < toDay()) return setErr('Der Tag ist schon vorbei.');
-    setErr(''); setBusy(true); const row = { ...f, title: f.title.trim() };
-    const ok = await run(() => item.id ? s.update('countdowns', item.id, row) : s.insert('countdowns', row)); setBusy(false); if (ok) onClose(); };
-  return html`<${Sheet} title=${item.id ? 'Countdown ändern' : 'Neuer Countdown'} onClose=${onClose}><form class="stack" onSubmit=${save} noValidate>
-    <${Field} label="Worauf freut ihr euch?"><input value=${f.title} maxlength="60" autocomplete="off" placeholder="Zelten an der Müritz" onInput=${e => set({ title: e.target.value })} /><//>
-    <${Field} label=${f.yearly ? 'Datum, gern auch das ursprüngliche' : 'Datum'}><input type="date" value=${f.day} onInput=${e => set({ day: e.target.value })} /><//>
-    <${Choice} label="Was ist es?" value=${f.kind} options=${KINDS} onChange=${kind => set({ kind, ...(kind === 'geburtstag' || kind === 'jahrestag' ? { yearly: true } : kind === 'urlaub' ? { yearly: false } : {}) })} />
-    <label class="e-check"><input type="checkbox" checked=${f.yearly} onChange=${e => set({ yearly: e.target.checked })} /> Jedes Jahr wieder</label>
-    <div role="alert">${err && html`<p class="e-err">${err}</p>`}</div>
-    <div class="row between"><button class="btn main" disabled=${busy}>${item.id ? 'Speichern' : 'Aufhängen'}</button>
-      ${item.id && html`<${Confirm} ask="Wirklich weg damit?" onYes=${async () => { if (await run(() => s.remove('countdowns', item.id), 'Gelöscht.')) onClose(); }}>Löschen<//>`}</div></form><//>`;
+  const s = useStore(), live = item.id && s.rows('countdowns').find(c => c.id === item.id), gone = item.id && !live;
+  const { f, put, dirty } = useForm({ title: item.title || '', day: item.day || '', kind: item.kind || 'urlaub', yearly: !!item.yearly });
+  const check = () => !f.title.trim() ? 'Worauf zählt ihr? Gib dem Blatt einen Namen.' : !f.day ? 'Es fehlt noch der Tag.' : !item.id && !f.yearly && f.day < toDay() ? 'Der Tag ist schon vorbei.' : '';
+  const save = () => { const row = { ...f, title: f.title.trim() }; return live ? s.update('countdowns', live.id, diff(row, item)) : s.insert('countdowns', row); };
+  return html`<${FormSheet} title=${item.id ? 'Countdown ändern' : 'Neuer Countdown'} dirty=${dirty} onClose=${onClose} onSave=${save} check=${check} label=${gone ? 'Neu aufhängen' : item.id ? 'Speichern' : 'Aufhängen'}
+    notice=${gone && html`<${Gone} who=${s.partner?.name} what="dieses Blatt" />`}
+    foot=${act => live && html`<${Confirm} ask="Wirklich weg damit?" onYes=${() => act(() => s.remove('countdowns', live.id), 'Gelöscht.')}>Löschen<//>`}>
+    <${Field} label="Worauf freut ihr euch?"><input value=${f.title} maxlength="60" autocomplete="off" placeholder="Zelten an der Müritz" onInput=${e => put({ title: e.target.value })} /><//>
+    <${Field} label=${f.yearly ? 'Datum, gern auch das ursprüngliche' : 'Datum'}><input type="date" value=${f.day} onInput=${e => put({ day: e.target.value })} /><//>
+    <${Choice} label="Was ist es?" value=${f.kind} options=${KINDS} onChange=${kind => put({ kind, ...(kind === 'geburtstag' || kind === 'jahrestag' ? { yearly: true } : kind === 'urlaub' ? { yearly: false } : {}) })} />
+    <${Tick} checked=${f.yearly} onChange=${v => put({ yearly: v })}>Jedes Jahr wieder<//><//>`;
 }
 function Leaf({ c, today, big, onEdit }) {
   const n = daysBetween(today, c.next), T = c.auto ? 'div' : 'button';

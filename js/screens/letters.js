@@ -32,7 +32,7 @@ function OpenLetter({ letter, onClose }) {
   useEffect(() => { if (step === 'load') load('read'); }, []);
   useEffect(() => { if (step !== 'opening') return;
     const t = setTimeout(() => setStep('read'), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1900); return () => clearTimeout(t); }, [step]);
-  useEffect(() => { if (step === 'read') paper.current?.focus(); }, [step]);
+  useEffect(() => { if (step === 'read') paper.current?.focus({ preventScroll: true }); }, [step]);
   return html`<dialog class="e-letter" ref=${ref} aria-label=${letter.title || 'Brief'} onCancel=${e => { e.preventDefault(); onClose(); }}>
     ${step === 'read' ? html`<article class="paper" tabindex="-1" ref=${paper}><p class="soft">${fmtDay(toDay(new Date(letter.created_at)))}</p>
         <h2>${letter.title}</h2><div class="body">${body}</div><p class="sign"><${Who} member=${from} /> ${from?.name}</p></article>
@@ -81,7 +81,7 @@ export function Letters() {
   const ready = got.filter(l => l.open_at && isReady(l, now)).sort((a, b) => due(a) - due(b)), when = got.filter(l => !l.open_at && !l.opened_at);
   const locked = got.filter(l => !l.opened_at && due(l) > now).sort((a, b) => due(a) - due(b)), read = got.filter(l => l.opened_at).sort((a, b) => a.opened_at < b.opened_at ? 1 : -1);
   const letter = openId && rows.find(l => l.id === openId), name = s.partner?.name;
-  const lift = l => html`<button class="e-lift" onClick=${() => setOpen(l.id)} aria-label=${`Brief ansehen: ${l.title}`}><${Envelope} from=${s.member(l.from_id)} title=${l.title} note=${l.hint ? `Öffne, wenn ${l.hint}` : 'Darf jetzt geöffnet werden'} /></button>`;
+  const lift = l => html`<button class="e-lift" onClick=${() => setOpen(l.id)} aria-label=${`Brief ansehen: ${l.title}`}><${Envelope} from=${s.member(l.from_id)} title=${l.title} note=${l.hint ? '' : 'Darf jetzt geöffnet werden'} />${l.hint && html`<span class="cap">Öffne, wenn ${l.hint}</span>`}</button>`;
   return html`<div class="page e-letters"><header><h1>Briefe</h1><button class="btn main" onClick=${() => setCompose(true)}>Brief schreiben</button></header>
     ${!s.partner && html`<p>Noch bist du allein hier. Du kannst schon schreiben, dein Brief wartet dann auf den zweiten Schlüssel.</p>`}
     ${ready.length > 0 && html`<div class="e-ready">${ready.map(l => html`<div key=${l.id}>${lift(l)}</div>`)}</div>`}

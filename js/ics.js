@@ -10,7 +10,7 @@ export function fold(line) {
 }
 const ok = r => r && Number.isFinite(Date.parse(r.starts_at));
 function event(r, { names, note } = {}) {
-  const start = Date.parse(r.starts_at), mod = Date.parse(r.updated_at || r.created_at || r.starts_at);
+  const start = Date.parse(r.starts_at), mod = Date.parse(r.updated_at || r.created_at) || start;
   const people = Array.isArray(names) ? names : Object.values(names || {});
   const text = [people.length && `Mit ${people.join(' und ')}`, note && r.note].filter(Boolean).join('\n');
   return ['BEGIN:VEVENT', `UID:${esc(r.id)}@bby`, `DTSTAMP:${stamp(mod)}`, `LAST-MODIFIED:${stamp(mod)}`,

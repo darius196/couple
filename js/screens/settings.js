@@ -28,7 +28,7 @@ function Sync({ st }) {
     ${b.sync && html`<button type="button" class="btn" disabled=${busy} onClick=${async () => { set(true); await run(() => b.sync()); set(false); }}>${busy ? 'Gleicht ab …' : 'Jetzt abgleichen'}</button>`}</div></section>`;
 }
 function Calendar() {
-  const s = useStore(), t = useTask(), url = s.couple.calendar_url;
+  const s = useStore(), t = useTask(), saved = s.couple.calendar_url, url = /^https:\/\/gist\.githubusercontent\.com\//.test(saved) ? saved : null;
   const on = () => t.go(async () => { await s.backend.enableCalendar(); await s.loadAll(); });
   return html`<section><h2>Apple Kalender</h2><div class="stack">
     <p>Zugesagte Gym-Termine erscheinen von selbst in eurem Kalender, mit Erinnerung eine Stunde vorher.</p>

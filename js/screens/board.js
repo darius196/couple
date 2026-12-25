@@ -1,27 +1,28 @@
 import { html, useEffect, useRef, useState } from '../../vendor/preact.js';
 import { useStore } from '../store.js';
-import { Choice, Confirm, Field, Print, run, Sheet, Who } from '../ui.js';
+import { Choice, Confirm, Field, Print, run, Sheet, toast, Who } from '../ui.js';
 import { daysBetween, fmtDay, toDay } from '../dates.js';
 
 /* ---------- Formularblatt für alle Planungsseiten: behält Eingaben bei Fehlern, fragt vor dem Verwerfen ---------- */
 // foot(act): act(fn, meldung) führt eine Aktion aus und schließt bei Erfolg. check() liefert eine Meldung oder nichts.
 export function FormSheet({ title, dirty, onClose, onSave, check, label, ok, notice, foot, blocked, children }) {
-  const [busy, setBusy] = useState(false), [err, setErr] = useState(''), [ask, setAsk] = useState(false);
+  const [busy, setBusy] = useState(false), [err, setErr] = useState(''), [ask, setAsk] = useState(false), last = useRef();
+  useEffect(() => { if (ask || err) last.current?.scrollIntoView({ block: 'nearest' }); }, [ask, err]);
   const act = async (fn, msg) => {
     if (busy) return;
-    let why = ''; setErr(''); setBusy(true);
-    const good = await run(async () => { try { await fn(); } catch (e) { why = e?.message || 'Das hat nicht geklappt.'; throw e; } }, msg);
-    if (good) onClose(); else { setErr(why + ' Deine Eingaben stehen noch hier.'); setBusy(false); }
+    setErr(''); setBusy(true);
+    // Der Fehler steht im Formular, direkt am Knopf. Ein Hinweis obendrauf würde ihn verdecken.
+    try { await fn(); if (msg) toast(msg); onClose(); } catch (e) { setErr((e?.message || 'Das hat nicht geklappt.') + ' Deine Eingaben stehen noch hier.'); setBusy(false); }
   };
   const submit = e => { e.preventDefault(); const m = check?.(); m ? setErr(m) : act(onSave, ok); };
   return html`<${Sheet} title=${title} onClose=${() => dirty && !ask ? setAsk(true) : onClose()}>
     <form class="stack" onSubmit=${submit} onInput=${() => err && setErr('')} noValidate>
       ${notice}${children}
-      ${err && html`<p class="pl-err" role="alert">${err}</p>`}
+      <div class="pl-last stack" ref=${last}>${err && html`<p class="pl-err" role="alert">${err}</p>`}
       ${ask ? html`<div class="pl-leave stack" role="alert"><p>Du hast noch nicht gespeichert.</p><div class="row">
           <button type="button" class="btn main" onClick=${() => setAsk(false)}>Weiter bearbeiten</button>
           <button type="button" class="btn plain" onClick=${onClose}>Verwerfen</button></div></div>`
-        : html`<div class="row between pl-foot">${label && html`<button class="btn main" disabled=${busy || blocked}>${busy ? 'Speichert …' : label}</button>`}${foot?.(act)}</div>`}
+        : html`<div class="row between pl-foot">${label && html`<button class="btn main" disabled=${busy || blocked}>${busy ? 'Speichert …' : label}</button>`}${foot?.(act)}</div>`}</div>
     </form><//>`;
 }
 export function useForm(init) {
@@ -152,7 +153,7 @@ function GoalSheet({ goal, year, goals, onClose }) {
     <${Choice} label="Kategorie" value=${f.category} onChange=${v => put({ category: v })} options=${CATS} />
     <div class="pl-pair"><${Field} label="Jahr"><select value=${f.year ?? ''} onChange=${e => { const y = e.target.value ? +e.target.value : null; put({ year: y, deadline: fitDeadline(f.deadline, y) || '' }); }}>
       ${years.map(y => html`<option key=${y} value=${y}>${y}</option>`)}<option value="">Irgendwann</option></select><//>
-    ${f.year != null && html`<${Field} label="Frist"><input type="date" value=${f.deadline} onChange=${e => { const v = e.target.value; put(+v.slice(0, 4) >= 2000 ? { deadline: v, year: +v.slice(0, 4) } : { deadline: v ? f.deadline : '' }); }} /><//>`}</div>
+    ${f.year != null && html`<${Field} label="Frist"><input type="date" max="2099-12-31" value=${f.deadline} onChange=${e => { const v = e.target.value, y = +v.slice(0, 4); if (!v || y >= 2000) put(v ? { deadline: v, year: y } : { deadline: '' }); /* halb getippte Jahre stehen lassen */ }} onBlur=${() => put({})} /><//>`}</div>
   <//>`;
 }
 

@@ -18,7 +18,7 @@ function event(r, { names, note } = {}) {
     `SUMMARY:${esc(r.focus ? `Gym: ${r.focus}` : 'Gym')}`, r.place && `LOCATION:${esc(r.place)}`, text && `DESCRIPTION:${esc(text)}`,
     `STATUS:${r.status === 'confirmed' ? 'CONFIRMED' : 'TENTATIVE'}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Gym in einer Stunde', 'TRIGGER:-PT60M', 'END:VALARM', 'END:VEVENT'].filter(Boolean);
 }
-const wrap = (head, body) => ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//bby//Gym zu zweit//DE', 'CALSCALE:GREGORIAN', ...head, ...body, 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';
+const wrap = (head, body) => ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DUO//Gym zu zweit//DE', 'CALSCALE:GREGORIAN', ...head, ...body, 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';
 export function buildCalendar(rows, { names } = {}) {
   const list = rows.filter(r => ok(r) && r.status === 'confirmed').sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at) || (a.id < b.id ? -1 : 1));
   return wrap(['METHOD:PUBLISH', 'NAME:Gym zu zweit', 'X-WR-CALNAME:Gym zu zweit', 'REFRESH-INTERVAL;VALUE=DURATION:PT1H', 'X-PUBLISHED-TTL:PT1H'], list.flatMap(r => event(r, { names })));

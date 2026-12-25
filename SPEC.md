@@ -1,4 +1,6 @@
-# bby: Bauplan
+# DUO: Bauplan
+
+Die App hieß anfangs bby. Interne Kennungen (`bby1.`, `bby-key`, `bby-state`, `bby-data`, UID `@bby`) bleiben, damit Schlüssel, Daten und Termine gültig bleiben.
 
 Private Web-App für genau zwei Menschen. Statisch auf GitHub Pages (Unterpfad `/couple/`, daher NUR relative Pfade),
 Daten Ende-zu-Ende-verschlüsselt in einem privaten GitHub-Repo (kein Server, kein Supabase). Login nur mit persönlichem Schlüssel. Kein Build-Schritt: ES-Module, Preact + htm aus `vendor/preact.js`. UI-Sprache: Deutsch, per Du, mit

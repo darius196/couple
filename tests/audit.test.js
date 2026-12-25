@@ -79,7 +79,7 @@ test('Antwort bricht beim Lesen ab: verständliche Meldung, nichts verloren', as
 test('Alte Einrichtung noch einmal durchlaufen überschreibt keine benutzten Daten', async () => {
   const { mk, join, setupStore, remote } = await couple(), a = await join('blue');
   await a.insert('notes', { title: 'x' }); await a.update('couple', 1, { start_date: '2020-01-01' }); await sent(a);
-  await assert.rejects(mk({ storage: setupStore }).setup({ ...args, start_date: null }), /schon bby-Daten/);
+  await assert.rejects(mk({ storage: setupStore }).setup({ ...args, start_date: null }), /schon DUO-Daten/);
   assert.equal((await remote('blue/couple'))[1].r.start_date, '2020-01-01');
 });
 test('Kalender: abgesagter Termin des anderen bleibt nicht im Abo hängen', async () => {

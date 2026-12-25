@@ -16,7 +16,7 @@ export function parseKey(text) {
     const o = JSON.parse(td.decode(fromB64u(s.slice(5))));
     if (o.v !== 1 || !REPO.test(o.r) || typeof o.t !== 'string' || !o.t || !['blue', 'orange'].includes(o.m) || fromB64u(o.k).length !== 32) throw 0;
     return { r: o.r, t: o.t, k: o.k, m: o.m };
-  } catch { throw new Error('Das ist kein vollständiger bby-Schlüssel. Er beginnt mit „bby1.“ und muss ganz kopiert sein.'); }
+  } catch { throw new Error('Das ist kein vollständiger DUO-Schlüssel. Er beginnt mit „bby1.“ und muss ganz kopiert sein.'); }
 }
 
 const keys = new Map();

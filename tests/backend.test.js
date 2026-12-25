@@ -28,7 +28,7 @@ test('Schlüssel: Rundreise, Zeilenumbrüche egal, Unsinn wird ohne Echo abgeleh
   const { keys } = await couple();
   assert.deepEqual({ ...parseKey(keys.blue), m: 0 }, { ...parseKey(keys.orange), m: 0 });
   assert.equal(parseKey(` ${keys.blue.slice(0, 20)}\n${keys.blue.slice(20)} `).m, 'blue');
-  for (const bad of ['', 'bby1.', keys.blue.slice(0, -9), 'x' + keys.blue]) assert.throws(() => parseKey(bad), e => /bby-Schlüssel/.test(e.message) && !e.message.includes(T));
+  for (const bad of ['', 'bby1.', keys.blue.slice(0, -9), 'x' + keys.blue]) assert.throws(() => parseKey(bad), e => /DUO-Schlüssel/.test(e.message) && !e.message.includes(T));
 });
 test('Verschlüsselung ist an den Dateipfad gebunden, auch große Inhalte', async () => {
   const k = newDataKey(), big = { a: Array.from({ length: 60000 }, () => Math.random()) }, c = await seal(k, 'd/blue/notes', big);
@@ -52,7 +52,7 @@ test('Einrichtung: weist öffentliches Repo, falsches Token, klassisches Token, 
   await assert.rejects(mk(g).setup({ ...args, repo: 'quatsch' }), /Form/);
   g.tokens.set('github_pat_lesen', { write: false }); await assert.rejects(mk(g).setup({ ...args, token: 'github_pat_lesen' }), /nicht in das Repo schreiben/);
   await mk(g).setup(args); assert.deepEqual([...g.files.keys()].sort(), ['d/orange/couple', 'd/orange/members']);
-  await assert.rejects(mk(g).setup(args), /schon bby-Daten/);
+  await assert.rejects(mk(g).setup(args), /schon DUO-Daten/);
 });
 test('Einrichtung, die in der Mitte abbricht, lässt sich mit denselben Schlüsseln fortsetzen', async () => {
   const g = fakeGithub(), storage = fakeStorage(), b = createGithub({ fetch: g.fetch, storage, times }), args = { token: T, repo: 'darius/bby-data', names: { blue: 'A', orange: 'B' }, me: 'blue' };

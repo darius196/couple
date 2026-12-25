@@ -50,7 +50,7 @@ function Keys() {
 }
 function Leave({ st }) {
   const b = useStore().backend, [ask, set] = useState(false), n = st.pending;
-  const backup = () => run(async () => shareFile(new File([JSON.stringify(await b.exportData(), null, 2)], `bby-${toDay()}.json`, { type: 'application/json' })));
+  const backup = () => run(async () => shareFile(new File([JSON.stringify(await b.exportData(), null, 2)], `DUO-${toDay()}.json`, { type: 'application/json' })));
   return html`<section><h2>Sichern und abmelden</h2><div class="stack">
     <p>Die Sicherung ist eine lesbare Datei ohne Passwort. Briefe, die du noch nicht öffnen darfst, fehlen darin.</p>
     <p><button type="button" class="btn" onClick=${backup}>Sicherung speichern</button></p>

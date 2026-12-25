@@ -361,7 +361,7 @@ export function createGithub(opt = {}) {
 
     async enableCalendar() {
       const s = need(), c = view(s, 'couple').get('1') || {}, content = () => buildCalendar([...view(s, 'gym').values()]);
-      const body = () => ({ description: 'bby', files: { 'gym.ics': { content: content() } } });
+      const body = () => ({ description: 'DUO', files: { 'gym.ics': { content: content() } } });
       try {
         if (c.gist_id && c.calendar_url) {
           try { await req(s.key.t, 'PATCH', `/gists/${c.gist_id}`, { body: body() }); s.calError = null; tell(); return c.calendar_url; }
@@ -379,7 +379,7 @@ export function createGithub(opt = {}) {
       const s = need(), out = {};
       for (const t of TABLES) out[t] = await self.list(t);
       out.letter_bodies = out.letters.filter(l => l.from_id === s.me || l.opened_at).flatMap(l => { try { return [{ letter_id: l.id, body: bodyOf(l.id) }]; } catch { return []; } });
-      return { app: 'bby', exported_at: iso(), ...out };
+      return { app: 'DUO', exported_at: iso(), ...out };
     },
 
     // Für Anmeldung und Einstellungen
@@ -400,7 +400,7 @@ export function createGithub(opt = {}) {
       const files = (await tree({ r: repo, t: token })).files;
       const k = resume || newDataKey(), key = { r: repo, t: token, k };
       if (files.length) { // nur eine eigene, abgebrochene Einrichtung darf fortgesetzt werden
-        try { if (!resume || files.some(f => !/\/(members|couple)$/.test(f.path))) throw 0; for (const f of files) await blob(key, f); } catch (e) { if (e?.kind && e.kind !== 'broken') throw e; throw new Error('In diesem Repo liegen schon bby-Daten. Melde dich mit deinem vorhandenen Schlüssel an.'); }
+        try { if (!resume || files.some(f => !/\/(members|couple)$/.test(f.path))) throw 0; for (const f of files) await blob(key, f); } catch (e) { if (e?.kind && e.kind !== 'broken') throw e; throw new Error('In diesem Repo liegen schon DUO-Daten. Melde dich mit deinem vorhandenen Schlüssel an.'); }
       }
       const keys = both(repo, token, k), t = now(), at = iso();
       try { storage.setItem(SETUP, JSON.stringify({ ...keys, me, names: name })); } catch { /* geht auch ohne */ }

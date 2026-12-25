@@ -1,4 +1,4 @@
-# bby
+# DUO
 
 Private Web-App für zwei. Statische Seite, kein Build, keine Abhängigkeiten zur Laufzeit außer den Dateien in `vendor/`.
 

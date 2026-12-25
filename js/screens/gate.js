@@ -3,12 +3,12 @@ import { Choice, Field, toast } from '../ui.js';
 import { toDay } from '../dates.js';
 
 const NEW_REPO = 'https://github.com/new?name=bby-data&visibility=private';
-const NEW_TOKEN = 'https://github.com/settings/personal-access-tokens/new?name=bby&description=bby&expires_in=none&contents=write&gists=write';
+const NEW_TOKEN = 'https://github.com/settings/personal-access-tokens/new?name=DUO&description=DUO&expires_in=none&contents=write&gists=write';
 const standalone = () => navigator.standalone || matchMedia('(display-mode: standalone)').matches;
 export const needsInstall = () => /iPhone|iPad/.test(navigator.userAgent) && !standalone();
 const guessRepo = () => { const m = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i); return m ? `${m[1]}/bby-data` : ''; };
 export const Out = ({ href, children, btn }) => html`<a class=${btn ? 'btn' : ''} href=${href} target="_blank" rel="noreferrer noopener">${children}</a>`;
-export const Mark = () => html`<div class="mark" role="img" aria-label="bby"><span class="b1">b</span><span class="b2">b</span><span class="y1">y</span><span class="y2">y</span></div>`;
+export const Mark = () => html`<div class="mark" role="img" aria-label="DUO"><span class="d">D</span><span class="u1">U</span><span class="u2">U</span><span class="o">O</span></div>`;
 
 export async function copy(text, done) {
   try { await navigator.clipboard.writeText(text); toast(done || 'Kopiert.'); return true; }
@@ -53,7 +53,7 @@ function Login({ backend, onDone, onSetup, onRekey }) {
   return html`<h1>Nur für uns zwei.</h1>
     ${notice && html`<div class="notice" role="status"><p>${notice}</p>${backend.hasKey?.() && html`<p>Lass dir den neuen Schlüssel geben oder <button type="button" class="link" onClick=${onRekey}>trag selbst ein neues Token ein</button>. Was noch nicht gesendet war, liegt weiter auf diesem Gerät.</p>`}</div>`}
     <form class="stack" method="post" onSubmit=${e => { e.preventDefault(); t.go(async () => { await backend.signIn(key); onDone(); }); }}>
-      <input class="vh" type="text" name="username" autocomplete="username" value="bby" readonly tabindex="-1" aria-hidden="true" />
+      <input class="vh" type="text" name="username" autocomplete="username" value="DUO" readonly tabindex="-1" aria-hidden="true" />
       <${Secret} name="password" auto="current-password" label="Dein Schlüssel" value=${key} onInput=${set} />${t.note}
       <p><button class="btn main wide" disabled=${t.busy}>${t.busy ? 'Öffnet …' : 'App öffnen'}</button></p></form>
     <p class="small">Wer einen Schlüssel hat, kann alles in eurer App lesen und ändern. Gebt ihn deshalb nur einander.</p>
@@ -96,7 +96,7 @@ function Wizard({ backend, onDone, onBack }) {
   ${step === 4 && html`<h1>Eure zwei Schlüssel</h1><div class="stack">
     <p>Sichert beide, bevor ihr weitermacht. Wer einen davon hat, kann alles lesen und ändern. Sind beide weg, kommt niemand mehr an eure Daten.</p>
     <${KeyCards} keys=${keys} me=${who} names=${names} />
-    <form method="post" onSubmit=${enter}><input class="vh" type="text" name="username" autocomplete="username" value="bby" readonly tabindex="-1" aria-hidden="true" />
+    <form method="post" onSubmit=${enter}><input class="vh" type="text" name="username" autocomplete="username" value="DUO" readonly tabindex="-1" aria-hidden="true" />
       <input class="vh" type="password" name="password" autocomplete="new-password" value=${keys[who]} readonly tabindex="-1" aria-hidden="true" />${t.note}
       <button class="btn main wide" disabled=${t.busy}>${t.busy ? 'Öffnet …' : `Als ${names[who]} öffnen`}</button></form></div>`}`;
 }

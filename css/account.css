@@ -2,11 +2,11 @@
 .gate{min-height:100dvh;padding:calc(18px + var(--safe-t)) var(--pad) calc(36px + var(--safe-b));overflow-x:clip}
 .gate-body{max-width:460px;display:grid;gap:18px}.gate-body>*{min-width:0}
 .gate-body h1{font-size:clamp(36px,10vw,50px)}
-.mark{--s:min(62vw,300px);position:relative;isolation:isolate;height:calc(var(--s)*1.06);margin:0 0 14px calc(var(--pad)*-1);font:400 var(--s)/1 var(--display);user-select:none;-webkit-user-select:none}
-.mark span{position:absolute;top:calc(var(--s)*-.1);mix-blend-mode:multiply}
-.mark .b1{left:.02em;color:var(--blue)}.mark .b2{left:.39em;top:calc(var(--s)*-.03);color:var(--orange)}
-.mark .y1{left:.86em;color:var(--blue)}.mark .y2{left:.9em;top:calc(var(--s)*-.075);color:var(--orange)}
-.gate:not(.login) .mark{--s:92px;margin:0 0 8px -7px}
+.mark{--s:min(53vw,272px);position:relative;isolation:isolate;height:calc(var(--s)*.86);margin:0 0 14px;font:400 var(--s)/1 var(--display);user-select:none;-webkit-user-select:none}
+.mark span{position:absolute;top:calc(var(--s)*-.08);mix-blend-mode:multiply}
+.mark .d{left:-.023em;color:var(--blue)}.mark .o{left:.99em;color:var(--orange)}
+.mark .u1{left:.453em;margin-top:-.014em;color:var(--blue)}.mark .u2{left:.509em;margin-top:.014em;color:var(--orange)}
+.gate:not(.login) .mark{--s:78px;margin:0 0 8px}
 .wide{width:100%}
 .secret{display:grid}.secret>.row{justify-content:flex-end;gap:4px}
 .fault{font-weight:650}.fault:empty{display:none}
@@ -24,7 +24,7 @@
 .keycard code{font:13px/1.45 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 @media(min-width:900px){
   .gate{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(380px,1fr);gap:48px;align-items:center;padding-inline:48px;max-width:1320px;margin:auto}
-  .mark,.gate:not(.login) .mark{--s:min(33vw,440px);margin:0}
+  .mark,.gate:not(.login) .mark{--s:min(41vw - 148px,384px);margin:0}
 }
 /* Einstellungen */
 .settings>section{border-top:var(--line);padding-top:16px}.settings p{max-width:60ch}.settings .field .row{gap:8px}

@@ -2,7 +2,7 @@
 // Lokaler Stand: files['blue/goals'] = { sha, rows: { rowKey: { t, r, p? } } }. p:1 = noch nicht hochgeladen.
 // Mischen ist kommutativ (höchster t gewinnt), darum dürfen Tabs, Geräte und Wiederholungen sich beliebig überholen.
 import { keyOf, TABLES } from './store.js';
-import { makeKey, newDataKey, parseKey, REPO, seal, toB64, unseal } from './crypto.js';
+import { makeKey, newDataKey, parseKey, REPO, seal, toB64, unseal, sealBytes, unsealBytes } from './crypto.js';
 import { calendarFiles } from './ics.js';
 
 const KEY = 'bby-key', STATE = 'bby-state', SETUP = 'bby-setup';
@@ -77,6 +77,35 @@ export function createGithub(opt = {}) {
     const content = toB64(await seal(key.k, path, rows));
     const res = await req(key.t, 'PUT', `/repos/${key.r}/contents/${path}`, { body: { message: 'bby', content, ...(sha ? { sha } : {}) }, keepalive: keepalive && content.length < 5e4 });
     return (await read(res.json())).content.sha;
+  }
+
+  // ---------- Aufnahmen ----------
+  // Eigener Branch: So bleibt der Datei-Baum, der alle paar Sekunden abgefragt wird, klein und Uploads stören die Daten nicht.
+  const CLIPS = 'audio', clipPath = id => { if (!/^(blue|orange)\/[0-9a-f-]{36}$/.test(id)) throw new Error('Diese Aufnahme gibt es nicht.'); return `a/${id}`; }, clips = new Map();
+  const keep = (id, blob) => { clips.delete(id); clips.set(id, blob); if (clips.size > 40) clips.delete(clips.keys().next().value); return blob; };
+  async function putClip(s, blob) {
+    if (blob.size > 6e6) throw new Error('Die Aufnahme ist zu lang. Bleib unter drei Minuten.');
+    const id = `${s.me}/${crypto.randomUUID()}`, path = clipPath(id), type = new TextEncoder().encode(blob.type), raw = new Uint8Array(await blob.arrayBuffer()), plain = new Uint8Array(1 + type.length + raw.length);
+    plain[0] = type.length; plain.set(type, 1); plain.set(raw, 1 + type.length);
+    const body = { message: 'bby', branch: CLIPS, content: toB64(await sealBytes(s.key.k, path, plain)) };
+    for (let n = 0; ; n++) {
+      try { await req(s.key.t, 'PUT', `/repos/${s.key.r}/contents/${path}`, { body }); break; }
+      catch (e) {
+        if (n > 4 || !['missing', 'conflict'].includes(e.kind)) throw e;
+        if (e.kind === 'missing') { // Branch fehlt noch
+          const { sha } = await read((await req(s.key.t, 'GET', `/repos/${s.key.r}/commits/HEAD`)).json());
+          await req(s.key.t, 'POST', `/repos/${s.key.r}/git/refs`, { body: { ref: 'refs/heads/' + CLIPS, sha }, ok: [422] });
+        }
+        await sleep(wait.retry * 2 ** n);
+      }
+    }
+    keep(id, blob); return id;
+  }
+  async function getClip(s, id) {
+    if (clips.has(id)) return keep(id, clips.get(id));
+    const path = clipPath(id), res = await req(s.key.t, 'GET', `/repos/${s.key.r}/contents/${path}?ref=${CLIPS}`, { accept: 'application/vnd.github.raw+json' }), bytes = new Uint8Array(await read(res.arrayBuffer()));
+    let b; try { b = await unsealBytes(s.key.k, path, bytes); } catch { throw new Error('Diese Aufnahme ist beschädigt.'); }
+    return keep(id, new Blob([b.subarray(1 + b[0])], { type: new TextDecoder().decode(b.subarray(1, 1 + b[0])) }));
   }
 
   // ---------- Lokaler Stand ----------
@@ -309,7 +338,9 @@ export function createGithub(opt = {}) {
       tell();
       return s.me;
     },
-    async signOut() { close(); notice = null; for (const k of [KEY, STATE, SETUP]) storage.removeItem(k); for (let i = (storage.length || 0) - 1; i >= 0; i--) { const k = storage.key(i); if (k.startsWith('bby-') && !k.startsWith('bby-demo')) storage.removeItem(k); } tell(); authSubs.forEach(f => f()); },
+    putAudio: blob => putClip(need(), blob),
+    getAudio: id => getClip(need(), id),
+    async signOut() { close(); clips.clear(); notice = null; for (const k of [KEY, STATE, SETUP]) storage.removeItem(k); for (let i = (storage.length || 0) - 1; i >= 0; i--) { const k = storage.key(i); if (k.startsWith('bby-') && !k.startsWith('bby-demo')) storage.removeItem(k); } tell(); authSubs.forEach(f => f()); },
     onAuth(fn) { authSubs.add(fn); return () => authSubs.delete(fn); },
 
     async list(t) { if (!TABLES.includes(t)) throw new Error('Unbekannte Tabelle.'); return [...view(need(), t).values()].map(r => ({ ...r })); },

@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from '../vendor/preact.js';
-export const TABLES = ['members', 'couple', 'goals', 'folders', 'notes', 'answers', 'answer_marks', 'moods', 'letters', 'dates', 'countdowns', 'gym'];
+export const TABLES = ['members', 'couple', 'goals', 'folders', 'notes', 'answers', 'answer_marks', 'moods', 'letters', 'dates', 'countdowns', 'gym', 'ro_phrases', 'ro_cards', 'ro_takes'];
 const KEYS = { answers: ['day', 'member'], answer_marks: ['day', 'member'], moods: ['day', 'member'] };
 export const keyOf = (table, row) => typeof row !== 'object' ? String(row) : (KEYS[table] || ['id']).map(k => row[k]).join('|');
 export function createStore(backend, userId) {

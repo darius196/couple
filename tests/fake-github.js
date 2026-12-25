@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 const sha1 = b => createHash('sha1').update(b).digest('hex');
 export function fakeGithub({ repo = 'darius/bby-data', isPrivate = true, latency = 0 } = {}) {
-  const g = { files: new Map(), blobs: new Map(), gists: new Map(), tokens: new Map([['github_pat_eins', { write: true, gists: true }]]), log: [], offline: false, isPrivate, limit: null, failNext: null, loseNext: false, hook: null };
+  const g = { files: new Map(), branches: new Map(), blobs: new Map(), gists: new Map(), tokens: new Map([['github_pat_eins', { write: true, gists: true }]]), log: [], offline: false, isPrivate, limit: null, failNext: null, loseNext: false, hook: null };
   const json = (status, o, h = {}) => new Response(status === 304 ? null : JSON.stringify(o), { status, headers: { 'content-type': 'application/json', ...h } });
   g.fetch = async (url, o = {}) => {
     const u = new URL(url), m = o.method || 'GET', token = (o.headers.Authorization || '').replace('Bearer ', ''), body = o.body ? JSON.parse(o.body) : null;
@@ -31,6 +31,14 @@ export function fakeGithub({ repo = 'darius/bby-data', isPrivate = true, latency
     }
     if (rest === '/git/blobs' && m === 'POST') return done(t.write ? json(201, {}) : json(403, { message: 'Resource not accessible by personal access token' }));
     if (rest.startsWith('/git/blobs/')) { const b = g.blobs.get(rest.slice(11)); return done(b ? new Response(b) : json(404, {})); }
+    if (rest === '/commits/HEAD') return done(json(200, { sha: 'kopf' }));
+    if (rest === '/git/refs' && m === 'POST') { const b = body.ref.replace('refs/heads/', ''); if (g.branches.has(b)) return done(json(422, { message: 'Reference already exists' })); g.branches.set(b, new Map()); return done(json(201, {})); }
+    if (rest.startsWith('/contents/') && m === 'GET') { const b = g.branches.get(u.searchParams.get('ref'))?.get(rest.slice(10)); return done(b ? new Response(b) : json(404, {})); }
+    if (rest.startsWith('/contents/') && m === 'PUT' && body.branch) {
+      if (!t.write) return done(json(403, { message: 'Resource not accessible by personal access token' }));
+      const b = g.branches.get(body.branch); if (!b) return done(json(404, { message: 'Branch not found' }));
+      b.set(rest.slice(10), Buffer.from(body.content, 'base64')); return done(json(201, { content: { sha: 'x' } }));
+    }
     if (rest.startsWith('/contents/') && m === 'PUT') {
       if (!t.write) return done(json(403, { message: 'Resource not accessible by personal access token' }));
       const path = rest.slice(10), cur = g.files.get(path);

@@ -1,17 +1,21 @@
 // Demo-Backend: alles nur in diesem Browser. Schnittstelle, die auch backend-github.js erfüllt:
 // session() -> 'blue'|'orange'|null, signIn(key), signOut(), onAuth(fn), list(t), insert(t,row), upsert(t,row), update(t,id,patch), remove(t,id),
 // createLetter(l), openLetter(id), letterBody(id), subscribe({change(table,type,row), resync()}) -> stop, status() -> {online,pending,error}, onStatus(fn) -> stop,
+// putAudio(blob) -> id, getAudio(id) -> Blob,
 // enableCalendar() -> https-URL, exportData() -> Objekt
 import { addDays, toDay, weekStart } from './dates.js';
 import { keyOf } from './store.js';
-const K = 'bby-demo-6', B = 'blue', O = 'orange';
+const K = 'bby-demo-7', B = 'blue', O = 'orange';
 const at = (day, h, m = 0) => { const [y, mo, d] = day.split('-').map(Number); return new Date(y, mo - 1, d, h, m).toISOString(); };
 function seed() {
   const t = toDay(), y = +t.slice(0, 4) + (t.slice(5) > '10-01' ? 1 : 0), D = n => addDays(t, n), now = new Date().toISOString();
   const g = (i, title, category, year, deadline, progress, owner, x, yy, detail = '') => ({ id: 'g' + i, title, category, year, deadline, progress, owner, x, y: yy, detail, done_at: progress === 100 ? now : null, created_by: B, created_at: now });
   return {
     members: [{ id: B, name: 'Mika', ink: 'blue', created_at: now }, { id: O, name: 'Jo', ink: 'orange', created_at: now }],
-    couple: [{ id: 1, start_date: D(-343), calendar_url: null, gist_id: null }],
+    ro_phrases: [{ id: 'r1', ro: 'Unde e pisica?', de: 'Wo ist die Katze?', hint: '', created_by: B, created_at: now }],
+    ro_cards: [['1.1', 30, 5], ['1.2', 6, 0], ['1.3', 3, 0], ['1.8', 1, -1], ['2.1', 25, 9]].map(([id, ivl, d], i) => ({ id, ivl, due: D(d), ease: 2.3, reps: 3, lapses: id === '1.8' ? 3 : 0, first: D(-30), last: D(-1), at: at(D(-1), 20) })),
+    ro_takes: [],
+    couple: [{ id: 1, start_date: D(-343), ro_learner: O, calendar_url: null, gist_id: null }],
     goals: [g(1, 'Zusammen 10 km laufen', 'fitness', y, `${y}-06-14`, 35, null, .06, .04, 'Ohne Gehpause, Tempo egal.'), g(2, 'Zwei Wochen Portugal', 'reisen', y, `${y}-09-01`, 20, null, .55, .10),
       g(3, 'Notgroschen auf 3.000 Euro', 'geld', y, `${y}-12-01`, 60, null, .10, .40), g(4, 'Italienisch A2', 'lernen', y, `${y}-10-30`, 10, O, .56, .47), g(5, 'Balkon bepflanzen', 'zuhause', y, `${y}-05-01`, 0, B, .30, .72), g(6, 'Ein Haus mit Garten', 'zuhause', null, null, 0, null, .5, .5)],
     folders: [{ id: 'f1', name: 'Haushalt', created_by: O, created_at: now }, { id: 'f2', name: 'Urlaub Lissabon', created_by: B, created_at: now }],
@@ -52,6 +56,8 @@ export function createDemo(who) {
     createLetter: async ({ body, ...l }) => mutate('letters', d => { const r = { open_at: null, hint: null, ...l, id: crypto.randomUUID(), from_id: me, to_id: other, opened_at: null, created_at: now() }; d.letters.push(r); d.letter_bodies.push({ letter_id: r.id, body }); return r; }, 'INSERT'),
     openLetter: async id => { let b; mutate('letters', d => { const l = find(d, 'letters', id); if (l.to_id !== me) throw new Error('Dieser Brief ist nicht für dich.'); if (l.open_at && new Date(l.open_at) > new Date()) throw new Error('Noch versiegelt.'); l.opened_at ||= now(); b = d.letter_bodies.find(x => x.letter_id === id).body; return l; }, 'UPDATE'); return b; },
     letterBody: async id => { const d = read(); if (find(d, 'letters', id).from_id !== me) throw new Error('Noch versiegelt.'); return d.letter_bodies.find(x => x.letter_id === id).body; },
+    putAudio: async blob => { const id = `${me}/${crypto.randomUUID()}`, b = new Uint8Array(await blob.arrayBuffer()); let t = ''; for (const x of b) t += String.fromCharCode(x); localStorage.setItem(`${K}-audio-${id}`, JSON.stringify([blob.type, btoa(t)])); return id; },
+    getAudio: async id => { const [type, t] = JSON.parse(localStorage.getItem(`${K}-audio-${id}`) || '[]'); if (!t) throw new Error('Diese Aufnahme gibt es nicht.'); return new Blob([Uint8Array.from(atob(t), c => c.charCodeAt(0))], { type }); },
     subscribe: h => { ch.onmessage = e => h.change(...e.data); return () => { ch.onmessage = null; }; },
     status: () => ({ online: true, pending: 0, error: null }), onStatus: () => () => {},
     enableCalendar: async () => { throw new Error('In der Demo gibt es kein Kalender-Abo.'); }, exportData: async () => read(),

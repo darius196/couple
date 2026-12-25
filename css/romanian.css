@@ -1,0 +1,43 @@
+/* Rumänisch: Karteikarte und Vokabelheft (liniert, Mittellinie) */
+.ro-top{margin-bottom:18px;min-height:30px}.ro-h1{margin-bottom:14px}
+.ro-lead{font-size:20px;line-height:1.35;max-width:34ch;text-wrap:pretty}
+.ro-now{display:grid;gap:16px}.page.ro>.ro-now{margin-top:0}
+.ro-acts{margin:18px 0 24px}.ro-acts:empty{display:none}
+.ro-card{display:grid;gap:18px;padding:24px 20px 22px;border:var(--line);border-radius:var(--r);background:var(--sheet)}
+.ro-card>*{min-width:0}
+.ro-de{font-size:27px;line-height:1.2;font-weight:700;letter-spacing:-.01em;text-wrap:balance;outline:0}
+.ro-back{display:grid;gap:14px;border-top:2px solid var(--rose);padding-top:18px}
+.ro-ro{font-size:30px;line-height:1.2;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+.ro-task{color:var(--soft);max-width:44ch}
+.ro-start{display:inline-block;margin:0 18px 6px 0;font-size:19px;font-weight:600}
+.ro-rec{display:inline-flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.btn.ro-on{background:var(--rose);border-color:var(--ink)}.ro-on .num{font-size:20px;margin-right:9px}
+.ro-file{position:relative;overflow:hidden}.ro-file input{position:absolute;inset:0;opacity:0;font-size:16px;cursor:pointer}.ro-file:focus-within{outline:3px solid var(--ink)}
+.ro-rate{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;min-width:0}.ro-rate.three{grid-template-columns:repeat(3,1fr)}
+.ro-rate legend{font-weight:650;font-size:15px;padding:0;margin-bottom:7px}
+.ro-rate .btn{flex-direction:column;padding:9px 4px;min-height:60px;line-height:1.2}.ro-rate small{font-weight:400;font-size:14px;color:var(--soft);line-height:1.2}
+.ro-note{display:grid;gap:10px;justify-items:start;padding:12px 14px;border-radius:var(--r);background:var(--yellow)}.ro-note p{white-space:pre-wrap}.ro-note .who{vertical-align:-6px;margin-right:4px}
+.ro-mark{display:inline-block;padding:2px 10px;border:1.5px solid var(--ink);border-radius:8px;transform:rotate(-2deg)}
+.ro-list>li{display:grid;gap:12px;border-top:var(--line);padding:18px 0 20px}.ro-list>li:last-child{border-bottom:var(--line)}.ro-list h3{font-size:22px;line-height:1.25}
+.ro-list>li>p+.row,.ro-list h3+p{margin-top:-6px}.ro-now+.ro-list{margin-top:26px}
+.field .ro-ta{min-height:76px}
+.ro-wait{margin-top:22px}.ro-hard{margin-top:10px;font-size:19px;font-weight:600;display:grid;gap:6px}
+.ro-rounds>li{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;min-height:68px;border-top:var(--line);padding:10px 0}.ro-rounds>li:last-child{border-bottom:var(--line)}.ro-rounds>li>:nth-child(2){flex:1}
+.ro-rounds{margin:20px 0}
+.ro-book{position:relative;background:var(--sheet);border-block:var(--line);margin:24px calc(var(--pad)*-1) 0}
+.ro-book::before{content:"";position:absolute;inset:0 auto 0 50%;border-left:2px solid var(--rose);pointer-events:none}
+.ro-book li+li,.ro-book>div+div{border-top:1px solid var(--pale)}
+.ro-book button:not(.btn),.ro-book>div{display:grid;grid-template-columns:1fr 1fr;width:100%;padding:0;border:0;background:none;text-align:left}
+.ro-book button>span,.ro-book dt,.ro-book dd{margin:0;padding:12px 14px 13px var(--pad)}.ro-book button>span:first-child{font-weight:650}.ro-book button>span:last-child,.ro-book dd{padding-left:16px}
+.ro-book small{display:block;color:var(--soft)}
+@media(hover:hover){.ro-book button:not(.btn):hover{background:var(--pale)}}
+.ro-sounds::before{left:30%}.ro-sounds>div{grid-template-columns:30% 1fr!important}.ro-sounds dt{font-size:24px;font-weight:700;line-height:1.2}.ro-sounds dd .row{justify-content:space-between;gap:0 10px}
+.ro-units li{border-top:var(--line)}.ro-units li:last-child{border-bottom:var(--line)}
+.ro-units a{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 14px;padding:12px 0 13px;color:inherit;text-decoration:none}.ro-units strong{font-size:19px}.ro-units span{color:var(--soft)}
+.ro-units a:hover strong{text-decoration:underline;text-underline-offset:4px}
+.ro-swap{margin-top:26px}.ro-swap>.btn{margin-left:-8px}
+.ro-hint{display:block;border-block:var(--line);padding:13px 0;color:inherit;text-decoration:none}.ro-hint span{text-decoration:underline;text-underline-offset:4px}
+@media(min-width:800px){.ro-book{margin-inline:0;border:var(--line);border-radius:var(--r);overflow:hidden}}
+@media(max-width:350px){.ro-rate{grid-template-columns:1fr 1fr}.ro-rate.three{grid-template-columns:1fr}.ro-de{font-size:24px}.ro-ro{font-size:26px}}
+.ro-card .btn:not(.plain){padding-inline:14px}.ro-card .ro-rate .btn{padding-inline:4px}
+.ro-card+.ro-task{margin-top:20px}.ro-h1+.ro-card{margin-top:20px}

@@ -7,6 +7,7 @@ import { MoodLine, MoodPicker, moodOf, plateOffset, useNow } from './mood.js';
 import { joins } from './gym.js';
 import { Answer, answersOf, askFor } from './questions.js';
 import { Envelope, dueLetters } from './letters.js';
+import { romanNews } from './romanian.js';
 import { upcoming } from './countdowns.js';
 
 const long = d => fmtDay(d, { weekday: 'long', day: 'numeric', month: 'long' });
@@ -97,7 +98,7 @@ export function Today() {
   // Nach dem Eintragen verschwindet die Auswahl: Tastaturfokus auf den Link zum Ändern setzen
   const moodLink = useRef(), had = useRef(!!mine);
   useEffect(() => { if (mine && !had.current && document.activeElement === document.body) moodLink.current?.focus({ preventScroll: true }); had.current = !!mine; }, [!!mine]);
-  const rows = agenda(s, now, today), { todo, moodFirst } = order.current;
+  const rows = agenda(s, now, today), { todo, moodFirst } = order.current, ro = romanNews(s, today);
   const mood = html`<section key="mood" class="e-now"><h2>${mine ? html`<a ref=${moodLink} href="#/stimmung">Stimmung</a>` : 'Wie geht es dir heute?'}</h2>
     ${mine ? html`<ul class="e-pair"><${MoodLine} member=${s.me} mood=${mine} me />${theirs ? html`<${MoodLine} member=${s.partner} mood=${theirs} />` : s.partner && html`<li class="soft">${s.partner.name} hat noch nichts eingetragen.</li>`}</ul>`
       : html`<${MoodPicker} day=${today} />${theirs && html`<ul class="e-pair"><${MoodLine} member=${s.partner} mood=${theirs} /></ul>`}`}</section>`;
@@ -109,7 +110,8 @@ export function Today() {
         <span><strong>${letters.length === 1 ? `Ein Brief von ${s.member(letters[0].from_id)?.name} darf auf.` : `${letters.length} Briefe dürfen auf.`}</strong><span>Zum Briefkasten</span></span></a>`}
       ${asks.length > 0 && html`<section class="e-now e-asks"><h2>${s.member(asks[0].proposed_by)?.name} ${asks[0].owner ? 'schlägt dir ein Training vor' : 'fragt, ob du mitkommst'}</h2><ul>${asks.slice(0, 3).map(g => html`<li key=${g.id}><a href="#/gym">
         <span><strong>${g.focus || 'Gym'}</strong> am ${fmtDay(toDay(new Date(g.starts_at)), { weekday: 'long', day: 'numeric', month: 'long' })} um ${fmtTime(g.starts_at)}${'\u00a0'}Uhr</span>${g.note && html`<q>${g.note}</q>`}<u>Antworten</u></a></li>`)}</ul></section>`}
-      ${moodFirst ? [mood, ask] : [ask, mood]}</div>
+      ${moodFirst ? [mood, ask] : [ask, mood]}
+      ${ro.n > 0 && html`<a class="ro-hint" href="#/rumaenisch"><strong>Rumänisch.</strong> <span>${ro.line}</span></a>`}</div>
       ${rows.length > 0 && html`<div class="b"><${Agenda} rows=${rows} /></div>`}</div>
     <${Rail} /><${MilestonePopup} today=${today} /></div>`;
 }

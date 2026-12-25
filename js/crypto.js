@@ -22,13 +22,14 @@ export function parseKey(text) {
 const keys = new Map();
 const aes = k => { if (!keys.has(k)) keys.set(k, subtle.importKey('raw', fromB64u(k), 'AES-GCM', false, ['encrypt', 'decrypt'])); return keys.get(k); };
 const pipe = async (u8, stream) => new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer());
-export async function seal(k, path, value) {
-  const iv = crypto.getRandomValues(new Uint8Array(12)), zip = await pipe(te.encode(JSON.stringify(value)), new CompressionStream('gzip'));
-  const c = new Uint8Array(await subtle.encrypt({ name: 'AES-GCM', iv, additionalData: te.encode(path) }, await aes(k), zip));
+export const seal = async (k, path, value) => sealBytes(k, path, await pipe(te.encode(JSON.stringify(value)), new CompressionStream('gzip')));
+export async function unseal(k, path, bytes) { return JSON.parse(td.decode(await pipe(await unsealBytes(k, path, bytes), new DecompressionStream('gzip')))); }
+export async function sealBytes(k, path, plain) { // auch für Aufnahmen
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const c = new Uint8Array(await subtle.encrypt({ name: 'AES-GCM', iv, additionalData: te.encode(path) }, await aes(k), plain));
   const out = new Uint8Array(12 + c.length); out.set(iv); out.set(c, 12);
   return out;
 }
-export async function unseal(k, path, bytes) {
-  const plain = await subtle.decrypt({ name: 'AES-GCM', iv: bytes.subarray(0, 12), additionalData: te.encode(path) }, await aes(k), bytes.subarray(12));
-  return JSON.parse(td.decode(await pipe(new Uint8Array(plain), new DecompressionStream('gzip'))));
+export async function unsealBytes(k, path, bytes) {
+  return new Uint8Array(await subtle.decrypt({ name: 'AES-GCM', iv: bytes.subarray(0, 12), additionalData: te.encode(path) }, await aes(k), bytes.subarray(12)));
 }

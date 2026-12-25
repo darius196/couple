@@ -3,6 +3,7 @@ import { useStore } from '../store.js';
 import { fmtWhen, inDays, toDay } from '../dates.js';
 import { LEVELS, moodOf, useNow } from './mood.js';
 import { answersOf } from './questions.js';
+import { romanNews } from './romanian.js';
 import { upcoming } from './countdowns.js';
 
 export function More() {
@@ -12,6 +13,7 @@ export function More() {
   const c = upcoming(s, today)[0], q = answersOf(s, today), a = moodOf(s, today, s.userId), b = moodOf(s, today, s.partner?.id);
   const items = [
     ['notizen', 'Notizen', note ? `Zuletzt: ${note.title || note.body.split('\n')[0]}` : 'Einkaufszettel, Ideen, alles für euch beide'],
+    ['rumaenisch', 'Rumänisch', romanNews(s, today).line],
     ['dates', 'Date Nights', date ? `${date.title}, ${fmtWhen(date.at)}` : ideas ? `${ideas === 1 ? 'Eine Idee wartet' : ideas + ' Ideen warten'} auf einen Termin` : 'Noch nichts geplant'],
     ['countdowns', 'Countdowns', c ? `${c.title} ${inDays(c.next, today)}` : 'Urlaub, Geburtstage, Jahrestage'],
     ['fragen', 'Fragen und Archiv', q.mine ? q.theirs ? 'Heute habt ihr beide geantwortet' : 'Deine Antwort für heute steht' : q.theyDid ? `${name} hat heute schon geantwortet` : 'Die Frage von heute ist noch offen'],

@@ -1,5 +1,6 @@
 import { html, render, useEffect, useState } from '../vendor/preact.js';
 import { createStore, StoreCtx, useStore } from './store.js';
+import { toDay } from './dates.js';
 import { Toaster } from './ui.js';
 import { Gate } from './screens/gate.js';
 import { Today } from './screens/today.js';
@@ -12,10 +13,11 @@ import { DateNight } from './screens/datenight.js';
 import { Countdowns } from './screens/countdowns.js';
 import { Questions } from './screens/questions.js';
 import { Mood } from './screens/mood.js';
+import { Romanian, romanNews } from './screens/romanian.js';
 import { Settings } from './screens/settings.js';
 
 const ROUTES = { heute: Today, pinnwand: Board, gym: Gym, briefe: Letters, mehr: More, notizen: Notes, dates: DateNight,
-  countdowns: Countdowns, fragen: Questions, stimmung: Mood, einstellungen: Settings };
+  countdowns: Countdowns, fragen: Questions, stimmung: Mood, rumaenisch: Romanian, einstellungen: Settings };
 const TABS = [['heute', 'Heute'], ['pinnwand', 'Pinnwand'], ['gym', 'Gym'], ['briefe', 'Briefe'], ['mehr', 'Mehr']];
 const route = () => { const r = location.hash.replace(/^#\/?/, '').split('/')[0]; return ROUTES[r] ? r : 'heute'; };
 
@@ -24,7 +26,7 @@ function Shell() {
   useEffect(() => { const f = () => { set(route()); scrollTo(0, 0); }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
   const Page = ROUTES[r], tab = TABS.some(([k]) => k === r) ? r : 'mehr', now = Date.now();
   const dots = { gym: s.rows('gym').some(g => g.status === 'proposed' && g.proposed_by !== s.userId && Date.parse(g.starts_at) > now),
-    briefe: s.rows('letters').some(l => l.to_id === s.userId && !l.opened_at && l.open_at && Date.parse(l.open_at) <= now) };
+    briefe: s.rows('letters').some(l => l.to_id === s.userId && !l.opened_at && l.open_at && Date.parse(l.open_at) <= now), mehr: !!romanNews(s, toDay()).hot };
   return html`<main><${Page} /></main><nav class="tabs" aria-label="Bereiche"><ul>${TABS.map(([k, l]) => html`<li key=${k}>
     <a href=${'#/' + k} aria-current=${k === tab ? 'page' : undefined}>${l}${dots[k] && html`<span class="dot"><span class="vh">Neu</span></span>`}</a></li>`)}</ul></nav>`;
 }

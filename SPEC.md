@@ -40,6 +40,17 @@ großen Zahl und die Fläche der Pinnwand, sonst nirgends. Farbe steht für Pers
 - countdowns: title, day (date), kind 'urlaub'|'jahrestag'|'geburtstag'|'anderes', yearly bool, created_by
 - gym: starts_at (ts), minutes, owner (member id | null = zusammen; eigenes Training braucht keine Zusage), focus, place, note, status 'proposed'|'confirmed'|'declined'|'cancelled', proposed_by, updated_at.
   Annehmen setzt confirmed. Gegenvorschlag ändert starts_at usw. und setzt proposed_by = ich, status = proposed.
+- ro_phrases: ro, de, hint, created_by. Eigene Sätze. Die mitgelieferten stehen in js/romanian.js, Kennung "Lektion.Platz" (nur anhängen, nie umsortieren).
+- ro_cards: id = Satz-Kennung, due, ivl (Tage), ease, reps, lapses, first, last (Tage), at. Lernstand, geplant von grade() und plan().
+- ro_takes: kind 'satz'|'frei'|'vorbild', phrase (Kennung|null), prompt, audio (Kennung der Aufnahme), secs, created_by; Antwort: verdict 'passt'|'fast'|'nochmal'|null, note, reply_audio, reviewed_at, seen_at.
+- couple.ro_learner: wer Rumänisch lernt.
+
+## Rumänisch-Trainer
+Sprechen zuerst: Deutsch lesen, laut sagen, dann erst auflösen (aktives Abrufen), Wiederholung mit wachsendem Abstand, neue Sätze in derselben
+Sitzung noch einmal aus dem Kopf, freies Sprechen in drei kürzer werdenden Runden. "Fast"/"Noch mal" holt den Satz sofort zurück.
+Keine automatische Bewertung: Spracherkennung geht in iPhone-Home-Bildschirm-Apps nicht. Vorbild ist die Aufnahme des Partners, sonst die Gerätestimme.
+Aufnahmen: Datei `a/<blue|orange>/<uuid>` auf dem Branch `audio` im Daten-Repo, AES-256-GCM wie die Tabellen, Inhalt = Länge des Typs, Typ, Ton.
+Eigener Branch, damit der ständig abgefragte Baum klein bleibt. Hochgeladen wird nur, was abgeschickt wird.
 
 ## Store (js/store.js)
 `useStore()` -> store mit: `me` (member), `partner` (member|null), `couple`, `rows(table)` (Array), `insert(table,row)`,

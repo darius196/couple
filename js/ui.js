@@ -4,7 +4,10 @@ export const toast = msg => push(String(msg));
 export function Toaster() {
   const [m, set] = useState(null);
   useEffect(() => { let t; push = x => { set(x); clearTimeout(t); t = setTimeout(() => set(null), 4200); }; return () => clearTimeout(t); }, []);
-  return html`<div role="status" aria-live="polite">${m && html`<div class="toast">${m}</div>`}</div>`;
+  const ref = useRef();
+  // Popover, damit der Hinweis auch über offenen Dialogen liegt
+  useEffect(() => { const p = ref.current; if (!p?.showPopover) return; if (p.matches(':popover-open')) p.hidePopover(); if (m) p.showPopover(); }, [m]);
+  return html`<div role="status" aria-live="polite"><div ref=${ref} popover="manual" class="toast">${m}</div></div>`;
 }
 export async function run(fn, ok) {
   try { await fn(); if (ok) toast(ok); return true; }

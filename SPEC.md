@@ -1,6 +1,6 @@
 # bby: Bauplan
 
-Private Web-App für genau zwei Menschen. Statisch auf GitHub Pages (Unterpfad `/bby/`, daher NUR relative Pfade),
+Private Web-App für genau zwei Menschen. Statisch auf GitHub Pages (Unterpfad `/couple/`, daher NUR relative Pfade),
 Daten Ende-zu-Ende-verschlüsselt in einem privaten GitHub-Repo (kein Server, kein Supabase). Login nur mit persönlichem Schlüssel. Kein Build-Schritt: ES-Module, Preact + htm aus `vendor/preact.js`. UI-Sprache: Deutsch, per Du, mit
 echten Umlauten. Zeitzone Europe/Berlin. Hauptgerät: iPhone als Home-Bildschirm-App (390x844), muss auch am Desktop gut sein.
 

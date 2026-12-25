@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildCalendar, buildEvent } from '../js/ics.js';
+import { buildCalendar, buildEvent, calendarFiles } from '../js/ics.js';
 const row = { id: 'a1', starts_at: '2027-03-28T17:00:00.000Z', minutes: 75, focus: 'Beine', place: 'Studio; Nord, 1\\2', note: 'geheim\nzwei', status: 'confirmed', updated_at: '2027-01-02T03:04:05.678Z' };
 const unfold = s => s.replace(/\r\n /g, '');
 
@@ -27,4 +27,11 @@ test('Einzeltermin enthält die Notiz, leere Liste ist ein gültiger Kalender', 
   assert.ok(unfold(buildEvent(row)).includes('DESCRIPTION:geheim\\nzwei'));
   assert.ok(!buildCalendar([]).includes('VEVENT'));
   assert.throws(() => buildEvent({}), /Uhrzeit/);
+});
+test('Getrennte Abos: jede Person ihr Training, Gemeinsames nur einmal', () => {
+  const f = calendarFiles([{ ...row, id: 'wir' }, { ...row, id: 'b1', owner: 'blue' }, { ...row, id: 'o1', owner: 'orange' }]);
+  const ids = k => [...f[k].matchAll(/UID:(\w+)@/g)].map(m => m[1]).sort();
+  assert.deepEqual(ids('gym.ics'), ['b1', 'o1', 'wir']); assert.deepEqual(ids('gym-blue.ics'), ['b1', 'wir']); assert.deepEqual(ids('gym-orange.ics'), ['o1', 'wir']);
+  assert.deepEqual(ids('gym-nur-blue.ics'), ['b1']); assert.deepEqual(ids('gym-nur-orange.ics'), ['o1']);
+  assert.ok(!f['gym-nur-blue.ics'].includes('VALARM') && f['gym-blue.ics'].includes('VALARM')); assert.ok(f['gym-blue.ics'].includes('Gym zu zweit: Beine'));
 });

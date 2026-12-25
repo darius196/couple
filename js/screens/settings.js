@@ -28,14 +28,19 @@ function Sync({ st }) {
     ${b.sync && html`<button type="button" class="btn" disabled=${busy} onClick=${async () => { set(true); await run(() => b.sync()); set(false); }}>${busy ? 'Gleicht ab …' : 'Jetzt abgleichen'}</button>`}</div></section>`;
 }
 function Calendar() {
-  const s = useStore(), t = useTask(), saved = s.couple.calendar_url, url = /^https:\/\/gist\.githubusercontent\.com\//.test(saved) ? saved : null;
+  const s = useStore(), t = useTask(), saved = s.couple.calendar_url, url = /^https:\/\/gist\.githubusercontent\.com\//.test(saved) ? saved : null, split = url && s.couple.calendar_split;
+  const file = f => url.replace(/gym\.ics$/, f), web = f => file(f).replace(/^https:/, 'webcal:'), other = s.partner;
   const on = () => t.go(async () => { await s.backend.enableCalendar(); await s.loadAll(); });
   return html`<section><h2>Apple Kalender</h2><div class="stack">
-    <p>Zugesagte Gym-Termine erscheinen von selbst in eurem Kalender, mit Erinnerung eine Stunde vorher.</p>
-    ${url ? html`<div class="row"><a class="btn main" href=${url.replace(/^https:/, 'webcal:')}>In Apple Kalender abonnieren</a><button type="button" class="btn" onClick=${() => copy(url, 'Adresse kopiert.')}>Adresse kopieren</button></div>
-      <p class="small">Tippt beide einmal auf Abonnieren. Es geht nur in eine Richtung: Was ihr im Kalender ändert, kommt nicht in der App an.</p>
+    <p>Feste Gym-Termine erscheinen von selbst in eurem Kalender, mit Erinnerung eine Stunde vorher.</p>
+    ${url && !split ? html`<p>Euer Abo kennt noch nicht, wer trainiert. Einmal umstellen, danach hat jeder sein eigenes.</p>${t.note}<p><button type="button" class="btn main" disabled=${t.busy} onClick=${on}>${t.busy ? 'Stellt um …' : 'Kalender trennen'}</button></p>`
+    : url ? html`<h3>Mein Training</h3><p class="small">Alles, was du allein oder ihr zusammen macht.</p>
+      <div class="row"><a class="btn main" href=${web(`gym-${s.userId}.ics`)}>Mein Training abonnieren</a><button type="button" class="btn" onClick=${() => copy(file(`gym-${s.userId}.ics`), 'Adresse kopiert.')}>Adresse kopieren</button></div>
+      ${other && html`<h3>Training von ${other.name}</h3><p class="small">Als zweiter Kalender mit eigener Farbe, ohne Erinnerung. Gemeinsames steht schon in deinem.</p>
+      <div class="row"><a class="btn" href=${web(`gym-nur-${other.id}.ics`)}>Training von ${other.name} abonnieren</a></div>`}
+      <p class="small">Tippt beide auf eurem eigenen Handy auf Abonnieren. Es geht nur in eine Richtung: Was ihr im Kalender ändert, kommt nicht in der App an.</p>
       <p class="small">Das iPhone holt neue Termine in Abständen, nicht sofort. Wie oft, steht unter Einstellungen, Apps, Kalender, Accounts, Datenabgleich.</p>
-      <p class="small">Die Termine liegen dafür unverschlüsselt hinter dieser Adresse. Wer sie kennt, sieht Zeit, Ort und Training, sonst nichts.</p>
+      <p class="small">Die Termine liegen dafür unverschlüsselt hinter dieser Adresse. Wer sie kennt, sieht Zeit, Ort und Training, aber keine Namen.</p>
       ${t.note}<p><button type="button" class="btn plain" disabled=${t.busy} onClick=${on}>Abo neu schreiben</button></p>`
     : html`<p class="small">Dafür liegen nur Zeit, Ort und Training unverschlüsselt hinter einer geheimen Adresse. Alles andere bleibt verschlüsselt.</p>${t.note}
       <p><button type="button" class="btn main" disabled=${t.busy} onClick=${on}>${t.busy ? 'Legt an …' : 'Kalender-Abo einschalten'}</button></p>`}</div></section>`;

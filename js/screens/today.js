@@ -4,6 +4,7 @@ import { Field, Print, Sheet, Who, run } from '../ui.js';
 import { daysBetween, fmtDay, fmtTime, toDay } from '../dates.js';
 import { milestoneState } from '../milestones.js';
 import { MoodLine, MoodPicker, moodOf, plateOffset, useNow } from './mood.js';
+import { joins } from './gym.js';
 import { Answer, answersOf, askFor } from './questions.js';
 import { Envelope, dueLetters } from './letters.js';
 import { upcoming } from './countdowns.js';
@@ -49,7 +50,7 @@ function Hero({ today, off }) {
 
 function agenda(s, now, today) {
   const out = [], day = iso => toDay(new Date(iso)), first = (a, k) => a.sort((x, y) => x[k] < y[k] ? -1 : 1)[0];
-  const gym = first(s.rows('gym').filter(g => g.status === 'confirmed' && Date.parse(g.starts_at) + (g.minutes || 60) * 6e4 > now), 'starts_at');
+  const gym = first(s.rows('gym').filter(g => g.status === 'confirmed' && joins(g, s.userId) && Date.parse(g.starts_at) + (g.minutes || 60) * 6e4 > now), 'starts_at');
   if (gym) out.push({ day: day(gym.starts_at), title: gym.focus ? `Gym: ${gym.focus}` : 'Gym', sub: `${fmtTime(gym.starts_at)} Uhr${gym.place ? ', ' + gym.place : ''}`, href: '#/gym' });
   const date = first(s.rows('dates').filter(d => d.status === 'planned' && d.at && Date.parse(d.at) + 3 * 36e5 > now), 'at');
   if (date) out.push({ day: day(date.at), title: date.title, sub: `${fmtTime(date.at)} Uhr${date.place ? ', ' + date.place : ''}`, href: '#/dates' });
@@ -106,7 +107,7 @@ export function Today() {
     <div class=${'cols' + (todo ? '' : ' calm')}><div class="a">
       ${letters.length > 0 && html`<a class="e-post" href="#/briefe"><${Envelope} small from=${s.member(letters[0].from_id)} title=${letters[0].title} />
         <span><strong>${letters.length === 1 ? `Ein Brief von ${s.member(letters[0].from_id)?.name} darf auf.` : `${letters.length} Briefe dürfen auf.`}</strong><span>Zum Briefkasten</span></span></a>`}
-      ${asks.length > 0 && html`<section class="e-now e-asks"><h2>${s.member(asks[0].proposed_by)?.name} fragt, ob du mitkommst</h2><ul>${asks.slice(0, 3).map(g => html`<li key=${g.id}><a href="#/gym">
+      ${asks.length > 0 && html`<section class="e-now e-asks"><h2>${s.member(asks[0].proposed_by)?.name} ${asks[0].owner ? 'schlägt dir ein Training vor' : 'fragt, ob du mitkommst'}</h2><ul>${asks.slice(0, 3).map(g => html`<li key=${g.id}><a href="#/gym">
         <span><strong>${g.focus || 'Gym'}</strong> am ${fmtDay(toDay(new Date(g.starts_at)), { weekday: 'long', day: 'numeric', month: 'long' })} um ${fmtTime(g.starts_at)}${'\u00a0'}Uhr</span>${g.note && html`<q>${g.note}</q>`}<u>Antworten</u></a></li>`)}</ul></section>`}
       ${moodFirst ? [mood, ask] : [ask, mood]}</div>
       ${rows.length > 0 && html`<div class="b"><${Agenda} rows=${rows} /></div>`}</div>

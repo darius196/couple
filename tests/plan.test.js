@@ -42,6 +42,13 @@ test('Gym: Überschneidung und Status', () => {
   assert.deepEqual(nextStatus(a, a, 'orange'), {}); assert.deepEqual(nextStatus(a, { ...a, minutes: 90 }, 'orange'), { status: 'proposed', proposed_by: 'orange' }); assert.deepEqual(nextStatus(a, { ...a, minutes: 90 }, 'orange', true), { status: 'confirmed' });
   assert.deepEqual(monthCount([a], '2026-05', Date.parse('2026-05-01T17:00:00Z')), { been: 1, ahead: 0 });
 });
+test('Gym: getrennt nach Person', () => {
+  const a = { id: 'a', starts_at: atLocal('2026-05-01', '18:00'), minutes: 60, status: 'confirmed', proposed_by: 'blue', owner: 'blue' };
+  assert.equal(clashes([a], [a.starts_at], 30, null, 'orange').length, 0); assert.equal(clashes([a], [a.starts_at], 30, null, null).length, 1); assert.equal(clashes([{ ...a, owner: null }], [a.starts_at], 30, null, 'orange').length, 1);
+  assert.deepEqual(nextStatus(a, { ...a, minutes: 90 }, 'blue'), { status: 'confirmed' }); // eigenes Training braucht keine Zusage
+  assert.deepEqual(nextStatus(a, { ...a, owner: null }, 'blue'), { status: 'proposed', proposed_by: 'blue' });
+  assert.deepEqual(nextStatus(a, { ...a, minutes: 90 }, 'orange'), { status: 'proposed', proposed_by: 'orange' });
+});
 test('Dates: Ideen', () => {
   assert.ok(IDEAS.length >= 60); assert.equal(new Set(IDEAS.map(i => i.title)).size, IDEAS.length);
   for (const w of ['zuhause', 'draussen', 'unterwegs']) assert.ok(filterIdeas(w, true).length >= 5);

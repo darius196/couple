@@ -3,7 +3,7 @@
 // Mischen ist kommutativ (höchster t gewinnt), darum dürfen Tabs, Geräte und Wiederholungen sich beliebig überholen.
 import { keyOf, TABLES } from './store.js';
 import { makeKey, newDataKey, parseKey, REPO, seal, toB64, unseal } from './crypto.js';
-import { buildCalendar } from './ics.js';
+import { calendarFiles } from './ics.js';
 
 const KEY = 'bby-key', STATE = 'bby-state', SETUP = 'bby-setup';
 const OWN = ['letter_bodies', ...TABLES.filter(t => t !== 'answer_marks')]; // Reihenfolge = Upload: Brieftext vor Brief
@@ -212,12 +212,13 @@ export function createGithub(opt = {}) {
       }
     }
   }
+  const gistFiles = s => Object.fromEntries(Object.entries(calendarFiles([...view(s, 'gym').values()])).map(([k, content]) => [k, { content }]));
   async function patchCalendar(s) {
     const c = view(s, 'couple').get('1');
     if (!c?.gist_id) { s.cal = 0; return; }
-    const content = buildCalendar([...view(s, 'gym').values()]), mark = s.calAt;
+    const files = gistFiles(s), content = JSON.stringify(files), mark = s.calAt;
     if (content !== s.calSent) {
-      try { await req(s.key.t, 'PATCH', `/gists/${c.gist_id}`, { body: { files: { 'gym.ics': { content } } } }); s.calError = null; s.calSent = content; }
+      try { await req(s.key.t, 'PATCH', `/gists/${c.gist_id}`, { body: { files } }); s.calError = null; s.calSent = content; }
       catch (e) { if (!['missing', 'denied'].includes(e.kind)) throw e; s.calError = 'Das Kalender-Abo lässt sich nicht mehr aktualisieren. Schalte es in den Einstellungen neu ein.'; }
     }
     if (s.calAt === mark) s.cal = 0;
@@ -360,16 +361,16 @@ export function createGithub(opt = {}) {
     async sync() { const s = need(); await cycle(s, { now: true }); return status(); },
 
     async enableCalendar() {
-      const s = need(), c = view(s, 'couple').get('1') || {}, content = () => buildCalendar([...view(s, 'gym').values()]);
-      const body = () => ({ description: 'DUO', files: { 'gym.ics': { content: content() } } });
+      const s = need(), c = view(s, 'couple').get('1') || {};
+      const body = () => ({ description: 'DUO', files: gistFiles(s) });
       try {
         if (c.gist_id && c.calendar_url) {
-          try { await req(s.key.t, 'PATCH', `/gists/${c.gist_id}`, { body: body() }); s.calError = null; tell(); return c.calendar_url; }
+          try { await req(s.key.t, 'PATCH', `/gists/${c.gist_id}`, { body: body() }); s.calError = null; if (!c.calendar_split) await self.update('couple', 1, { calendar_split: true }); tell(); return c.calendar_url; }
           catch (e) { if (e.kind !== 'missing') throw e; } // Gist gelöscht: neu anlegen
         }
         const g = await read((await req(s.key.t, 'POST', '/gists', { body: { ...body(), public: false } })).json());
         const url = `https://gist.githubusercontent.com/${g.owner.login}/${g.id}/raw/gym.ics`;
-        await self.update('couple', 1, { gist_id: g.id, calendar_url: url });
+        await self.update('couple', 1, { gist_id: g.id, calendar_url: url, calendar_split: true });
         s.calError = null; tell();
         return url;
       } catch (e) { throw ['denied', 'missing'].includes(e.kind) ? new Error(TXT.gist) : e; }

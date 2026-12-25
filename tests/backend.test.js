@@ -211,4 +211,6 @@ test('Kalender-Abo: anlegen, bei Gym-Änderungen aktualisieren, Hilfe ohne Gist-
   const text = () => gh.gists.get('gist0').files['gym.ics'].content; await until(() => text().includes('Rücken')); assert.ok(!text().includes('privat'));
   await c.store.rows('gym'); await until(() => c.store.rows('gym')[0].status === 'confirmed'); await c.store.remove('gym', g.id); await until(() => !text().includes('VEVENT'));
   assert.equal(await a.b.enableCalendar(), url); assert.equal(gh.gists.size, 1);
+  assert.deepEqual(Object.keys(gh.gists.get('gist0').files).sort(), ['gym-blue.ics', 'gym-nur-blue.ics', 'gym-nur-orange.ics', 'gym-orange.ics', 'gym.ics']); assert.equal((await a.b.list('couple'))[0].calendar_split, true);
+  await a.store.update('couple', 1, { calendar_split: false }); assert.equal(await a.b.enableCalendar(), url); assert.equal((await a.b.list('couple'))[0].calendar_split, true); // altes Abo umstellen
 });

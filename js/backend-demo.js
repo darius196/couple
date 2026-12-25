@@ -4,7 +4,7 @@
 // enableCalendar() -> https-URL, exportData() -> Objekt
 import { addDays, toDay, weekStart } from './dates.js';
 import { keyOf } from './store.js';
-const K = 'bby-demo-4', B = 'blue', O = 'orange';
+const K = 'bby-demo-5', B = 'blue', O = 'orange';
 const at = (day, h, m = 0) => { const [y, mo, d] = day.split('-').map(Number); return new Date(y, mo - 1, d, h, m).toISOString(); };
 function seed() {
   const t = toDay(), y = +t.slice(0, 4) + (t.slice(5) > '10-01' ? 1 : 0), D = n => addDays(t, n), now = new Date().toISOString();
@@ -22,7 +22,7 @@ function seed() {
     letter_bodies: [{ letter_id: 'l1', body: 'Ein ganzes Jahr. Ich würde alles wieder genauso machen.' }, { letter_id: 'l2', body: 'Leg das Handy weg, nimm die Decke, ich bin gleich da.\n\nUnd im Gefrierfach ist noch Eis.' }, { letter_id: 'l3', body: 'Du kannst das. Atmen, lesen, schreiben.' }, { letter_id: 'l4', body: 'Kaffee steht auf dem Herd. Hab dich lieb.' }],
     dates: [{ id: 'd1', title: 'Ramen und Spätvorstellung', place: 'Kino am Ufer', at: at(D(3), 19, 30), status: 'planned', note: 'Karten sind reserviert.', created_by: O, created_at: now }, { id: 'd2', title: 'Töpferkurs', place: '', at: null, status: 'idea', note: '', created_by: B, created_at: now }, { id: 'd3', title: 'Nachts ins Freibad schauen', place: '', at: null, status: 'idea', note: '', created_by: O, created_at: now }, { id: 'd4', title: 'Pasta selbst machen', place: 'Zuhause', at: at(D(-12), 19), status: 'done', note: '', created_by: B, created_at: now }],
     countdowns: [{ id: 'c1', title: 'Lissabon', day: D(64), kind: 'urlaub', yearly: false, created_by: B, created_at: now }, { id: 'c2', title: 'Geburtstag Jo', day: D(121), kind: 'geburtstag', yearly: true, created_by: B, created_at: now }],
-    gym: [{ id: 'y1', starts_at: at(D(1), 18), minutes: 75, focus: 'Beine', place: 'Studio Nord', note: '', status: 'confirmed', proposed_by: B, updated_at: now, created_at: now }, { id: 'y2', starts_at: at(D(3), 7, 30), minutes: 60, focus: 'Rücken', place: 'Studio Nord', note: 'Danach zusammen frühstücken?', status: 'proposed', proposed_by: O, updated_at: now, created_at: now }, { id: 'y3', starts_at: at(addDays(weekStart(), 0), 18), minutes: 60, focus: 'Oberkörper', place: 'Studio Nord', note: '', status: 'confirmed', proposed_by: O, updated_at: now, created_at: now }],
+    gym: [{ id: 'y1', starts_at: at(D(1), 18), minutes: 75, focus: 'Beine', place: 'Studio Nord', note: '', status: 'confirmed', proposed_by: B, updated_at: now, created_at: now }, { id: 'y2', starts_at: at(D(3), 7, 30), minutes: 60, focus: 'Rücken', place: 'Studio Nord', note: 'Danach zusammen frühstücken?', status: 'proposed', proposed_by: O, updated_at: now, created_at: now }, { id: 'y4', starts_at: at(D(2), 17), minutes: 45, focus: 'Cardio', place: 'Am Fluss', note: '', status: 'confirmed', owner: B, proposed_by: B, updated_at: now, created_at: now }, { id: 'y5', starts_at: at(D(1), 9), minutes: 60, focus: 'Pilates', place: 'Studio Nord', note: '', status: 'confirmed', owner: O, proposed_by: O, updated_at: now, created_at: now }, { id: 'y3', starts_at: at(addDays(weekStart(), 0), 18), minutes: 60, focus: 'Oberkörper', place: 'Studio Nord', note: '', status: 'confirmed', proposed_by: O, updated_at: now, created_at: now }],
   };
 }
 export function createDemo(who) {

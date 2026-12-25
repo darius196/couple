@@ -10,7 +10,7 @@
 .pl-tick input:checked,.nt-check input:checked{background:var(--ink)}
 .pl-tick input:checked::after,.nt-check input:checked::after{content:"";position:absolute;left:7px;top:2px;width:7px;height:13px;border:solid var(--paper);border-width:0 3px 3px 0;transform:rotate(42deg)}
 .pl-seg{display:inline-flex}.pl-seg button{min-height:46px;padding:9px 15px;border:var(--line);background:var(--sheet);font-weight:650}
-.pl-seg button:first-child{border-radius:var(--r) 0 0 var(--r)}.pl-seg button:last-child{border-radius:0 var(--r) var(--r) 0;margin-left:-1.5px}.pl-seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.pl-seg button:first-child{border-radius:var(--r) 0 0 var(--r)}.pl-seg button+button{margin-left:-1.5px}.pl-seg button:last-child{border-radius:0 var(--r) var(--r) 0;margin-left:-1.5px}.pl-seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 /* zwei Platten übereinander als Fläche */
 .gy .solid,.pb-stamp.both{position:relative;isolation:isolate}
 .gy .solid::before,.gy .solid::after,.pb-stamp.both::before,.pb-stamp.both::after{content:"";position:absolute;z-index:-1;mix-blend-mode:multiply}
@@ -86,6 +86,8 @@
 .gy-entry .num{font-size:21px}.gy-entry>span{min-width:0;overflow-wrap:anywhere}.gy-entry small{display:block;line-height:1.35}
 .gy-entry.solid{color:var(--paper)}
 .gy .open{border-radius:var(--r);border:3px solid var(--ink);background:var(--sheet)}.gy .open.blue{border-color:var(--blue)}.gy .open.orange{border-color:var(--rose)}
+.gy .solo{border-radius:12px;background:var(--blue)}.gy .solo.orange{background:var(--rose)}
+.gy-only{margin:0 0 16px;max-width:100%}.gy-only button{max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gy-entry .gy-by{display:flex;gap:7px;align-items:center;margin-top:5px;font-weight:650}
 .gy-entry.off{color:var(--soft);padding-block:6px}.gy-entry.off strong,.gy-entry.off .num{text-decoration:line-through}
 .gy-nav .btn.plain,.pb-under .btn.plain{margin-left:-8px}.gy-nav{margin-top:16px}
@@ -94,7 +96,7 @@
 .gy-mrow.head{font-weight:650;font-size:14.5px;padding:8px 6px;border-bottom:var(--line)}
 .gy-mrow button{display:grid;align-content:space-between;gap:4px;min-height:62px;padding:6px;border:0;border-bottom:var(--line);background:none;text-align:left;font-weight:600}
 .gy-mrow button+button{border-left:1.5px solid var(--edge)}.gy-mrow .out{color:var(--soft);font-weight:400}.gy-mrow .today>span{justify-self:start;background:var(--ink);color:var(--paper);padding:0 6px}
-.gy-marks{display:flex;gap:3px;min-height:16px}.gy-marks i,.gy-key i{display:inline-block;width:18px;height:16px}.gy-marks i{flex:0 1 18px}
+.gy-marks{display:flex;gap:3px;min-height:16px}.gy-marks i,.gy-key i{border-radius:5px!important;display:inline-block;width:18px;height:16px}.gy-marks i{flex:0 1 18px}
 .gy-key{display:flex;flex-wrap:wrap;gap:6px 18px;padding-top:12px}.gy-key span{display:inline-flex;gap:7px;align-items:center}
 .gy-chips{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:4px}.gy-chips button{min-height:44px;padding:0;border:0;background:none;text-decoration:underline;text-underline-offset:4px}.gy-chips [aria-pressed=true]{font-weight:700;text-decoration-thickness:3px}
 .gy-when{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.gy-when .print{font:400 54px/1 var(--display);margin-left:4px}

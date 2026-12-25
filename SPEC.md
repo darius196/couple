@@ -25,7 +25,7 @@ großen Zahl und die Fläche der Pinnwand, sonst nirgends. Farbe steht für Pers
 ## Daten (Tabellen, snake_case)
 `id` ist uuid, `created_at` timestamptz. Tage sind 'YYYY-MM-DD'-Strings, Zeitpunkte ISO.
 - members: id = 'blue'|'orange' (gleich der Tinte), name, ink 'blue'|'orange', created_at. Maximal 2.
-- couple: id=1, start_date (date|null), calendar_url (string|null), gist_id
+- couple: id=1, start_date (date|null), calendar_url (string|null), gist_id, calendar_split (Abos je Person angelegt)
 - goals: title, detail, category ('wir'|'reisen'|'fitness'|'geld'|'zuhause'|'lernen'), year (int|null = ohne Jahr/irgendwann),
   deadline (date|null), progress 0..100, done_at (ts|null), owner (member id|null = beide), x,y (0..1 Position auf Pinnwand), created_by
 - notes: title, body, pinned bool, created_by, updated_at. Beide sehen und bearbeiten alles. Zeilen "[ ] "/"[x] " sind abhakbar.
@@ -36,7 +36,7 @@ großen Zahl und die Fläche der Pinnwand, sonst nirgends. Farbe steht für Pers
 - letter_bodies: letter_id, body. Nur Verfasser liest direkt. Empfänger nur über store.openLetter(id) (Backend prüft open_at).
 - dates: title, place, at (ts|null), status 'idea'|'planned'|'done', note, created_by
 - countdowns: title, day (date), kind 'urlaub'|'jahrestag'|'geburtstag'|'anderes', yearly bool, created_by
-- gym: starts_at (ts), minutes, focus, place, note, status 'proposed'|'confirmed'|'declined'|'cancelled', proposed_by, updated_at.
+- gym: starts_at (ts), minutes, owner (member id | null = zusammen; eigenes Training braucht keine Zusage), focus, place, note, status 'proposed'|'confirmed'|'declined'|'cancelled', proposed_by, updated_at.
   Annehmen setzt confirmed. Gegenvorschlag ändert starts_at usw. und setzt proposed_by = ich, status = proposed.
 
 ## Store (js/store.js)

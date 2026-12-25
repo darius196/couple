@@ -1,0 +1,30 @@
+/* Anmelden: zwei Platten, groß übereinander */
+.gate{min-height:100dvh;padding:calc(18px + var(--safe-t)) var(--pad) calc(36px + var(--safe-b));overflow-x:clip}
+.gate-body{max-width:460px;display:grid;gap:18px}.gate-body>*{min-width:0}
+.gate-body h1{font-size:clamp(36px,10vw,50px)}
+.mark{--s:min(62vw,300px);position:relative;isolation:isolate;height:calc(var(--s)*1.06);margin:0 0 14px calc(var(--pad)*-1);font:400 var(--s)/1 var(--display);user-select:none;-webkit-user-select:none}
+.mark span{position:absolute;top:calc(var(--s)*-.1);mix-blend-mode:multiply}
+.mark .b1{left:.02em;color:var(--blue)}.mark .b2{left:.39em;top:calc(var(--s)*-.03);color:var(--orange)}
+.mark .y1{left:.86em;color:var(--blue)}.mark .y2{left:.9em;top:calc(var(--s)*-.075);color:var(--orange)}
+.gate:not(.login) .mark{--s:92px;margin:0 0 8px -7px}
+.wide{width:100%}
+.secret{display:grid}.secret>.row{justify-content:flex-end;gap:4px}
+.fault{font-weight:650}.fault:empty{display:none}
+.fault:not(:empty),.notice{border:var(--line);background:var(--sheet);padding:12px 14px;border-radius:4px}
+.notice{display:grid;gap:10px}
+.link{border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:3px;font-weight:650}
+.first{border-top:var(--line);padding-top:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.todo{display:grid;gap:10px;counter-reset:n}.todo li{counter-increment:n;display:block;position:relative;padding-left:34px}
+.todo li::before{content:counter(n);position:absolute;left:0;top:-1px;font:400 23px/1.2 var(--display)}
+.pair{display:grid;gap:14px}@media(min-width:560px){.pair{grid-template-columns:1fr 1fr;align-items:end}}
+.inks label:first-of-type:has(:checked){background:var(--blue);color:#fff}.inks label:last-of-type:has(:checked){background:var(--orange);color:var(--ink)}
+.keycards{display:grid}.keycard{padding:18px;display:grid;gap:10px;mix-blend-mode:multiply}
+.keycard.blue{background:var(--blue);color:#fff}.keycard.orange{background:var(--orange)}
+.keycard .btn:not(.plain){color:var(--ink)}.keycard .plain{color:inherit}.keycard :focus-visible{outline-color:currentColor}
+.keycard code{font:13px/1.45 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+@media(min-width:900px){
+  .gate{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(380px,1fr);gap:48px;align-items:center;padding-inline:48px;max-width:1320px;margin:auto}
+  .mark,.gate:not(.login) .mark{--s:min(33vw,440px);margin:0}
+}
+/* Einstellungen */
+.settings>section{border-top:var(--line);padding-top:16px}.settings p{max-width:60ch}.settings .field .row{gap:8px}

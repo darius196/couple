@@ -14,7 +14,7 @@ export function More() {
     ['notizen', 'Notizen', note ? `Zuletzt: ${note.title || note.body.split('\n')[0]}` : 'Einkaufszettel, Ideen, alles für euch beide'],
     ['dates', 'Date Nights', date ? `${date.title}, ${fmtWhen(date.at)}` : ideas ? `${ideas === 1 ? 'Eine Idee wartet' : ideas + ' Ideen warten'} auf einen Termin` : 'Noch nichts geplant'],
     ['countdowns', 'Countdowns', c ? `${c.title} ${inDays(c.next, today)}` : 'Urlaub, Geburtstage, Jahrestage'],
-    ['fragen', 'Fragen', q.mine ? q.theirs ? 'Heute habt ihr beide geantwortet' : 'Deine Antwort für heute steht' : q.theyDid ? `${name} hat heute schon geantwortet` : 'Die Frage von heute ist noch offen'],
+    ['fragen', 'Fragen und Archiv', q.mine ? q.theirs ? 'Heute habt ihr beide geantwortet' : 'Deine Antwort für heute steht' : q.theyDid ? `${name} hat heute schon geantwortet` : 'Die Frage von heute ist noch offen'],
     ['stimmung', 'Stimmung', [a && `Du: ${LEVELS[a.level]}`, b && `${name}: ${LEVELS[b.level]}`].filter(Boolean).join(', ') || 'Heute noch nichts eingetragen'],
     ['einstellungen', 'Einstellungen', 'Name, Anfangsdatum, Kalender, Schlüssel'],
   ];

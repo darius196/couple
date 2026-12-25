@@ -4,22 +4,22 @@
 .gate-body h1{font-size:clamp(36px,10vw,50px)}
 .mark{--s:min(53vw,272px);position:relative;isolation:isolate;height:calc(var(--s)*.86);margin:0 0 14px;font:400 var(--s)/1 var(--display);user-select:none;-webkit-user-select:none}
 .mark span{position:absolute;top:calc(var(--s)*-.08);mix-blend-mode:multiply}
-.mark .d{left:-.023em;color:var(--blue)}.mark .o{left:.99em;color:var(--orange)}
-.mark .u1{left:.453em;margin-top:-.014em;color:var(--blue)}.mark .u2{left:.509em;margin-top:.014em;color:var(--orange)}
+.mark .d{left:-.023em;color:var(--blue)}.mark .o{left:.99em;color:var(--rose)}
+.mark .u1{left:.453em;margin-top:-.014em;color:var(--blue)}.mark .u2{left:.509em;margin-top:.014em;color:var(--rose)}
 .gate:not(.login) .mark{--s:78px;margin:0 0 8px}
 .wide{width:100%}
 .secret{display:grid}.secret>.row{justify-content:flex-end;gap:4px}
 .fault{font-weight:650}.fault:empty{display:none}
-.fault:not(:empty),.notice{border:var(--line);background:var(--sheet);padding:12px 14px;border-radius:4px}
+.fault:not(:empty),.notice{border:var(--line);background:var(--sheet);padding:12px 14px;border-radius:var(--r)}
 .notice{display:grid;gap:10px}
 .link{border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:3px;font-weight:650}
 .first{border-top:var(--line);padding-top:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .todo{display:grid;gap:10px;counter-reset:n}.todo li{counter-increment:n;display:block;position:relative;padding-left:34px}
 .todo li::before{content:counter(n);position:absolute;left:0;top:-1px;font:400 23px/1.2 var(--display)}
 .pair{display:grid;gap:14px}@media(min-width:560px){.pair{grid-template-columns:1fr 1fr;align-items:end}}
-.inks label:first-of-type:has(:checked){background:var(--blue);color:#fff}.inks label:last-of-type:has(:checked){background:var(--orange);color:var(--ink)}
+.inks label:first-of-type:has(:checked){background:var(--blue);color:var(--ink)}.inks label:last-of-type:has(:checked){background:var(--rose);color:var(--ink)}
 .keycards{display:grid}.keycard{padding:18px;display:grid;gap:10px;mix-blend-mode:multiply}
-.keycard.blue{background:var(--blue);color:#fff}.keycard.orange{background:var(--orange)}
+.keycard.blue{background:var(--blue);color:var(--ink)}.keycard.orange{background:var(--rose)}
 .keycard .btn:not(.plain){color:var(--ink)}.keycard .plain{color:inherit}.keycard :focus-visible{outline-color:currentColor}
 .keycard code{font:13px/1.45 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 @media(min-width:900px){

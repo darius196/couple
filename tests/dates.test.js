@@ -67,10 +67,12 @@ test('Fragen: genug, keine doppelt, keine Wiederholung in einer Runde', () => {
   assert.ok(QUESTIONS.length >= 200);
   assert.equal(new Set(QUESTIONS).size, QUESTIONS.length);
   assert.ok(QUESTIONS.every(q => q.trim() === q && /[?]$/.test(q)));
-  for (const start of ['2026-12-25', '2028-02-01']) {
+  for (const start of ['2026-12-27', '2028-02-01']) {
     const round = QUESTIONS.map((_, i) => questionFor(addDays(start, i)));
     assert.equal(new Set(round).size, QUESTIONS.length);
     assert.equal(questionFor(addDays(start, QUESTIONS.length)), round[0]);
   }
+  assert.equal(QUESTIONS.length, 411);
+  for (const d of ['2026-12-25', '2026-12-26']) assert.equal(questionFor(d), QUESTIONS[(Date.parse(d) / 864e5 * 83) % 211]); // alter Plan bleibt
   assert.equal(withName('Was mag {x}?', 'Jo'), 'Was mag Jo?');
 });

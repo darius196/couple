@@ -6,11 +6,12 @@ Private Web-App für genau zwei Menschen. Statisch auf GitHub Pages (Unterpfad `
 Daten Ende-zu-Ende-verschlüsselt in einem privaten GitHub-Repo (kein Server, kein Supabase). Login nur mit persönlichem Schlüssel. Kein Build-Schritt: ES-Module, Preact + htm aus `vendor/preact.js`. UI-Sprache: Deutsch, per Du, mit
 echten Umlauten. Zeitzone Europe/Berlin. Hauptgerät: iPhone als Home-Bildschirm-App (390x844), muss auch am Desktop gut sein.
 
-## Gestaltung (verbindlich): Zwei-Farben-Druck
-Jede Person ist eine Druckfarbe: `--blue` oder `--orange`. Übereinander gedruckt (mix-blend-mode: multiply) ergeben sie
-fast genau `--ink`, die Textfarbe. Daraus folgt die Farbregel: Blau = Person blau, Orange = Person orange, beide
-übereinander oder Ink = gemeinsam. Farbe ist nie bloße Dekoration. Zusätzlich immer Name/Initiale zeigen (Farbsehschwäche).
-`--yellow` ist nur Papier (Zettel), nie Textfarbe. Orange nie als Textfarbe auf Papier (Kontrast), nur als Fläche mit Ink-Text.
+## Gestaltung (verbindlich): Zwei-Farben-Druck in Rosé und Pastell
+Jede Person ist eine Druckfarbe: `--blue` (Pastellblau) oder `--rose` (Datenwert heißt weiter 'orange'). Übereinander
+gedruckt (mix-blend-mode: multiply) ergeben sie ein Pflaumenlila = gemeinsam. Text ist `--ink` (dunkle Beere), auch auf
+Blau und Rosé. Papier ist hellrosa, Linien `--edge`, Ecken `--r`. `--cloth` (Vichy-Karo) ist die Tischdecke hinter der
+großen Zahl und die Fläche der Pinnwand, sonst nirgends. Farbe steht für Personen, immer zusätzlich Name/Initiale zeigen.
+`--yellow` ist nur Papier (Zettel). Blau und Rosé nie als Textfarbe.
 - Schrift: Bagel Fat One (`--display`) nur für große Zahlen und Seitentitel. Alles andere Familjen Grotesk.
 - Papier flach, keine Verläufe, keine Glas-Effekte, keine weichen Schlagschatten, keine runden Karten-Raster, keine Emojis,
   keine Icons in Kreisen, keine farbigen Seitenstreifen an Karten, keine VERSALIEN-Minilabels über Überschriften,
@@ -28,7 +29,7 @@ fast genau `--ink`, die Textfarbe. Daraus folgt die Farbregel: Blau = Person bla
 - goals: title, detail, category ('wir'|'reisen'|'fitness'|'geld'|'zuhause'|'lernen'), year (int|null = ohne Jahr/irgendwann),
   deadline (date|null), progress 0..100, done_at (ts|null), owner (member id|null = beide), x,y (0..1 Position auf Pinnwand), created_by
 - notes: title, body, pinned bool, created_by, updated_at. Beide sehen und bearbeiten alles. Zeilen "[ ] "/"[x] " sind abhakbar.
-- answers: day, member, body. PK (day, member). Antwort des Partners ist erst lesbar, wenn man selbst geantwortet hat (das Backend filtert in list('answers')).
+- answers: day, member, body, question (Text der Frage, mit {x} für den Namen). PK (day, member). Antwort des Partners ist erst lesbar, wenn man selbst geantwortet hat (das Backend filtert in list('answers')).
 - answer_marks: day, member. Zeigt nur, DASS geantwortet wurde. Vom Backend abgeleitet.
 - moods: day, member, level 1..5, word (kurz, optional), updated_at. PK (day, member).
 - letters: from_id, to_id, title, open_at (ts|null), hint (text|null, "Öffne, wenn ..."), opened_at. Ohne Text! Bei hint ist open_at null.

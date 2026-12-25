@@ -103,7 +103,7 @@ function Wizard({ backend, onDone, onBack }) {
 
 export function Gate({ backend, onDone }) {
   const [view, set] = useState('login'), go = v => { set(v); scrollTo(0, 0); };
-  const names = { blue: 'Blau', orange: 'Orange' };
+  const names = { blue: 'Blau', orange: 'Rosé' };
   return html`<main class=${'gate ' + view}><${Mark} /><div class="gate-body">
     ${view === 'login' ? html`<${Login} backend=${backend} onDone=${onDone} onSetup=${() => go('setup')} onRekey=${() => go('rekey')} />`
       : view === 'setup' ? html`<${Wizard} backend=${backend} onDone=${onDone} onBack=${() => go('login')} />`

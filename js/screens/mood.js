@@ -64,8 +64,8 @@ function Week({ start, today, blue, orange, get }) {
         return html`<g key=${d}>
           ${a && html`<circle class="b" cx=${X(i)} cy=${Y(a.level)} r="16.5" />`}${b && html`<circle class="o" cx=${X(i)} cy=${Y(b.level)} r="16.5" />`}
           ${!a && !b && d <= today && html`<path class="no" d=${`M${X(i) - 4} 65h8`} />`}
-          ${same ? html`<text class="lt" x=${X(i)} y=${Y(a.level) + 4.5}>${[...blue.name][0]}${[...orange.name][0]}</text>` : html`
-            ${a && html`<text class="lt" x=${X(i)} y=${Y(a.level) + 4.5 + (b ? up ? -6 : 6 : 0)}>${[...blue.name][0]}</text>`}
+          ${same ? html`<text class="on" x=${X(i)} y=${Y(a.level) + 4.5}>${[...blue.name][0]}${[...orange.name][0]}</text>` : html`
+            ${a && html`<text x=${X(i)} y=${Y(a.level) + 4.5 + (b ? up ? -6 : 6 : 0)}>${[...blue.name][0]}</text>`}
             ${b && html`<text x=${X(i)} y=${Y(b.level) + 4.5 + (a ? up ? 6 : -6 : 0)}>${[...orange.name][0]}</text>`}`}
           <text class=${'dow' + (d === today ? ' now' : '')} x=${X(i)} y="136">${DOW[i]}</text></g>`; })}
     </svg></figure>`;

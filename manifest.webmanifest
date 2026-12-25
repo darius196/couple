@@ -1,2 +1,2 @@
-{"name":"DUO","short_name":"DUO","lang":"de","id":"./","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#f1f2ee","theme_color":"#f1f2ee",
+{"name":"DUO","short_name":"DUO","lang":"de","id":"./","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#fdeef0","theme_color":"#fdeef0",
 "icons":[{"src":"icons/icon.svg","sizes":"any","type":"image/svg+xml"},{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icons/maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}

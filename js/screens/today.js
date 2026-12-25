@@ -100,7 +100,7 @@ export function Today() {
   const mood = html`<section key="mood" class="e-now"><h2>${mine ? html`<a ref=${moodLink} href="#/stimmung">Stimmung</a>` : 'Wie geht es dir heute?'}</h2>
     ${mine ? html`<ul class="e-pair"><${MoodLine} member=${s.me} mood=${mine} me />${theirs ? html`<${MoodLine} member=${s.partner} mood=${theirs} />` : s.partner && html`<li class="soft">${s.partner.name} hat noch nichts eingetragen.</li>`}</ul>`
       : html`<${MoodPicker} day=${today} />${theirs && html`<ul class="e-pair"><${MoodLine} member=${s.partner} mood=${theirs} /></ul>`}`}</section>`;
-  const ask = html`<section key="ask" class="e-now"><p class="soft"><a href="#/fragen">Frage des Tages</a></p><h2 class="e-ask">${askFor(s, today)}</h2><${Answer} key=${today} day=${today} /></section>`;
+  const ask = html`<section key="ask" class="e-now"><p class="soft"><a href="#/fragen">Frage des Tages</a></p><h2 class="e-ask">${askFor(s, today)}</h2><${Answer} key=${today} day=${today} /><p class="e-arch"><a href="#/fragen">Alle Fragen und Antworten im Archiv</a></p></section>`;
   return html`<div class="page e-home"><p class="e-date">${long(today)}</p>
     <${Hero} today=${today} off=${plateOffset(mine, theirs)} />
     <div class=${'cols' + (todo ? '' : ' calm')}><div class="a">

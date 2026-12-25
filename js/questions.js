@@ -1,5 +1,6 @@
-// {x} wird durch den Namen des anderen ersetzt. Die Reihenfolge ist Teil der Daten: Gespeichert wird nur der Tag,
-// deshalb nach dem Start keine Frage einfügen, löschen oder umsortieren, sonst passen alte Antworten nicht mehr.
+// {x} wird durch den Namen des anderen ersetzt. Jede Antwort speichert ihre Frage mit, das Archiv bleibt also richtig.
+// Neue Fragen trotzdem nur unten anhängen und dafür in PLAN eine Zeile ergänzen, die in der Zukunft beginnt:
+// So bleiben auch die Fragen vergangener Tage gleich, die niemand beantwortet hat.
 export const QUESTIONS = `Was hast du bei eurem ersten Treffen gedacht, aber nicht gesagt?
 Welches Kleidungsstück von {x} gehört längst dir?
 Woran hast du gemerkt, dass es ernst wird?
@@ -210,10 +211,211 @@ Was habt ihr zusammen geschafft, das du allein nicht hinbekommen hättest?
 Auf welche Idee wärst du ohne {x} nie gekommen?
 Welches kleine Ritual zwischen euch darf nie aufhören?
 Was war diese Woche dein schönster Moment mit {x}?
-Wofür hast du dich bei {x} noch nicht bedankt?`.split('\n');
-const N = QUESTIONS.length, STEP = 83; // teilerfremd zu N, so kommt jede Frage dran, bevor sich eine wiederholt
+Wofür hast du dich bei {x} noch nicht bedankt?
+Was war deine allererste Nachricht an {x}, und wie lange hast du daran gefeilt?
+Welches Detail an {x} ist dir am ersten Abend aufgefallen?
+Wer von euch hat den ersten Schritt gemacht, und stimmt das überhaupt?
+Wo saßt ihr, als du dich zum ersten Mal richtig wohlgefühlt hast?
+Welchen Umweg bist du gegangen, um {x} länger zu sehen?
+Was hast du am Anfang verschwiegen, das heute lustig ist?
+Wann hast du zum ersten Mal „wir“ gesagt und es selbst gemerkt?
+Wie war es, die Freunde von {x} kennenzulernen?
+Was hat deine Familie nach dem ersten Treffen über {x} gesagt?
+Welches eurer ersten Male war am peinlichsten?
+Welcher Tag mit {x} war so gewöhnlich, dass er dir gerade deshalb geblieben ist?
+Welches gemeinsame Foto ist furchtbar und trotzdem unverzichtbar?
+Worüber habt ihr beim allerersten Treffen am längsten geredet?
+Welchen Moment mit {x} hättest du gern gefilmt?
+Wann hast du {x} zum ersten Mal ungeschminkt, ungekämmt oder ungeduldig erlebt?
+Was hast du aufgehoben, das {x} längst vergessen hat?
+Welche Jahreszeit passt am besten zu eurem Anfang?
+Bei welchem Abschied wolltest du nicht loslassen?
+Wovor warst du nervös, bevor {x} zum ersten Mal zu dir kam?
+Welcher Insider ist so alt, dass keiner mehr weiß, woher er kommt?
+Was gab es bei dir früher, wenn du krank im Bett lagst?
+Wessen Pausenbrot hättest du gern gehabt?
+Welches Spielzeug würdest du sofort zurückkaufen?
+Wofür hast du dein erstes eigenes Geld ausgegeben?
+Welche Mutprobe hast du mitgemacht?
+Wer war dein erster Schwarm?
+Welches Poster hing in deinem Zimmer?
+Was hast du heimlich unter der Bettdecke gemacht?
+Welcher Satz deiner Eltern rutscht dir inzwischen selbst heraus?
+Wie klang euer Zuhause am Samstagmorgen?
+Welches Schulfach hast du gehasst, und lag es am Fach?
+Was war dein aufwendigstes Kostüm?
+Welche Lüge hast du als Kind am längsten durchgehalten?
+Mit wem aus der Grundschule würdest du gern einen Kaffee trinken?
+Was konntest du als Kind besser als heute?
+Welcher Baum, Hof oder Spielplatz gehörte dir und deinen Freunden?
+Welche Musik lief bei euch im Auto?
+Welches Weihnachten oder Geburtstagsfest ist dir am deutlichsten in Erinnerung?
+Was hast du von deinen Großeltern gelernt?
+Bei welchem Film hast du als Kind geweint?
+Welche Figur aus einem Kinderbuch wäre {x}?
+Was fandest du mit sechzehn unglaublich erwachsen?
+Welchen Rat hättest du mit achtzehn gebraucht?
+Welches Talent hast du irgendwann einfach liegen lassen?
+Wann hast du dich zum ersten Mal wirklich selbstständig gefühlt?
+Als welches Küchengerät würde {x} wiedergeboren?
+Welche Eissorte hat genau den Charakter von {x}?
+Wie würde eure Wohnung euch bewerten, mit wie vielen Sternen?
+Was wäre {x} für ein Endgegner im Videospiel?
+Wofür würde {x} im Supermarkt ausgerufen?
+Welche drei Wörter stehen auf der Bedienungsanleitung von {x}?
+Wie lautet euer gemeinsamer Geheimagentenname?
+In welcher Realityshow würdet ihr am weitesten kommen?
+Was würde {x} als Erstes tun, wenn {x} unsichtbar wäre?
+Welcher Nachbar aus einer Serie würde zu euch passen?
+Welches Tier würde {x} am liebsten heimlich mit nach Hause bringen?
+Womit könnte man {x} zuverlässig zur Weißglut treiben?
+Wer von euch würde im Escape Room als Erstes nach einem Tipp fragen?
+Welches Emoji benutzt {x} auf eine Weise, die sonst niemand versteht?
+Wenn eure Beziehung ein Gericht wäre: Was sind die drei Hauptzutaten?
+Was ist die unnötigste Diskussion, die ihr je geführt habt?
+Welche Regel gilt bei euch beim Teilen von Essen, und wer bricht sie?
+Wie heißt die Tanzbewegung, die nur {x} kann?
+Welche Lüge erzählst du beim Friseur?
+Was würdet ihr stehlen, wenn ihr eine Nacht im Museum eingeschlossen wärt?
+Wie würde {x} einen Drachen überreden, euch durchzulassen?
+Welches Lied singst du überzeugt mit, obwohl du den Text nicht kannst?
+Was wäre das schlechteste Geschenk, das {x} dir machen könnte?
+Wie sähe ein Denkmal für {x} aus?
+Welche Entschuldigung hat {x} schon mehr als dreimal benutzt?
+Welcher Beruf wäre für {x} eine völlige Katastrophe?
+Wenn ihr einen Hund hättet: Wie hieße er, und wem würde er gehorchen?
+Wer von euch redet eher mit Pflanzen, Tieren oder Geräten?
+Was würde in eurem gemeinsamen Horoskop für morgen stehen?
+Wie viele Kissen sind zu viele?
+Was ist dein liebstes Geräusch am Morgen?
+Welche Tasse gehört eindeutig dir?
+Wie trinkst du deinen Kaffee oder Tee, wenn alles stimmt?
+Welche App solltest du löschen?
+Was hast du heute zum ersten Mal gemacht?
+Wer hat dich heute zum Lachen gebracht?
+Welche Aufgabe hast du heute erfolgreich vor dir hergeschoben?
+Was war heute besser als erwartet?
+Wie viel Akku hast du gerade noch, dein Handy nicht mitgezählt?
+Was würdest du an deinem heutigen Tag herausschneiden?
+Welche Farbe hatte dein Tag?
+Was hast du zuletzt gekocht, auf das du stolz warst?
+Welches Gericht soll es bei euch öfter geben?
+Bei welcher Hausarbeit hörst du am liebsten Musik?
+Wann hast du zuletzt etwas repariert?
+Worüber hast du dich diese Woche unnötig aufgeregt?
+Was hat dir diese Woche jemand Nettes gesagt?
+Welcher Tag der Woche liegt dir am wenigsten?
+Was machst du als Erstes, wenn du allein zu Hause bist?
+Welche Schublade oder Ecke bei dir braucht dringend Hilfe?
+Was hast du zuletzt verschenkt oder ausgemistet?
+Welcher Snack überlebt bei dir keinen Abend?
+Wie lange brauchst du morgens, bis man mit dir reden kann?
+Welches Kleidungsstück ziehst du an, wenn du dich sicher fühlen willst?
+Was ist gerade dein liebster Ort in der Wohnung?
+Wofür gibst du gern ein bisschen zu viel Geld aus?
+Was hast du heute draußen gesehen, gehört oder gerochen?
+Bei welchem Training fühlst du dich danach am besten?
+Was motiviert dich, wenn du eigentlich keine Lust auf Sport hast?
+Welche Pause hättest du heute gebraucht?
+Was macht {x} im Alltag für dich, das man leicht übersieht?
+Welche Verabredung mit Freunden solltet ihr endlich ausmachen?
+Was würdest du heute gern noch einmal von vorn beginnen?
+Was wünschst du dir von {x}, wenn du gestresst bist: reden, ablenken oder Ruhe?
+Welche Kritik von {x} hat dir im Nachhinein geholfen?
+Wann hast du dich zuletzt allein gefühlt, obwohl jemand da war?
+Was fällt dir schwer anzunehmen: Hilfe, Lob oder Geschenke?
+Welches Versprechen an dich selbst hast du gehalten?
+Welches Versprechen an dich selbst hast du noch offen?
+Was hast du von einem früheren Fehler wirklich gelernt?
+Wofür schämst du dich, obwohl du es nicht müsstest?
+Wann hast du zuletzt deine Meinung geändert?
+Was beruhigt dich an {x}?
+Wann fällt es dir schwer, {x} die Wahrheit zu sagen?
+Welche Erwartung von anderen möchtest du loswerden?
+Was brauchst du, um jemandem zu verzeihen?
+Woran merkst du, dass du über deine Grenzen gehst?
+Welche Freundschaft hat dich verändert?
+Wen vermisst du gerade?
+Was hast du losgelassen, und wie geht es dir damit?
+Bei wem außer {x} kannst du ganz du selbst sein?
+Was denken Leute oft über dich, das nicht stimmt?
+Wann hast du dich in dieser Beziehung am sichersten gefühlt?
+Worüber solltet ihr öfter reden?
+Was hältst du für deine größte Stärke in eurer Beziehung?
+Woran arbeitest du bei dir, ohne es groß anzukündigen?
+Was bringt dich zuverlässig aus einem Stimmungstief?
+Welcher Verlust hat dich geprägt?
+Was macht dir am Älterwerden Freude?
+Was bedeutet Erfolg für dich, wenn niemand zuschaut?
+Wann warst du zuletzt neidisch, und worauf?
+Welche Entschuldigung hat dir einmal richtig gutgetan?
+Was möchtest du von {x} öfter gefragt werden?
+Wie zeigst du Liebe, wenn dir die Worte fehlen?
+Wann hast du gemerkt, dass du dich auf {x} verlassen kannst?
+Was hat dich dieses Jahr überrascht, an dir selbst?
+Welche Seite von {x} würdest du gern noch besser kennenlernen?
+Was ist dir wichtiger geworden, seit ihr zusammen seid?
+Wofür bist du heute dankbar, auch wenn der Tag nichts Besonderes war?
+Welchen Berg, See oder Strand wollt ihr als Nächstes sehen?
+Wie sähe euer perfektes langes Wochenende aus, Stunde für Stunde?
+Welche Mahlzeit wollt ihr einmal in ihrem Ursprungsland essen?
+Mit welchem Verkehrsmittel möchtet ihr einmal zusammen verreisen?
+Was darf in eurem nächsten Urlaub nicht fehlen?
+Welchen Ort würdest du nur mit {x} besuchen und mit niemandem sonst?
+Zelt, Hütte oder Hotel: Wo schläfst du mit {x} am liebsten?
+Was möchtest du in den nächsten drei Monaten ausprobieren?
+Welche sportliche Sache wollt ihr einmal zusammen schaffen?
+Welches Zimmer in eurer Traumwohnung planst du zuerst?
+Was soll über eurem Esstisch hängen?
+Wie sieht euer Garten, Balkon oder Fensterbrett in fünf Jahren aus?
+Welche Angewohnheit soll in der Zukunft bitte verschwunden sein?
+Was wollt ihr in diesem Jahr weniger machen?
+Was wollt ihr in diesem Jahr öfter machen?
+Welchen Feiertag wollt ihr ab jetzt auf eure eigene Art feiern?
+Was würdest du studieren oder lernen, wenn du noch einmal ganz neu anfangen könntest?
+Wie viel Geld auf dem Konto gibt dir ein ruhiges Gefühl?
+Wofür würdet ihr nie sparen, sondern es einfach machen?
+Was möchtest du einmal mit deinen eigenen Händen bauen?
+Welches Risiko würdest du mit {x} an deiner Seite eingehen?
+Was soll man über euch als Paar sagen, wenn ihr den Raum verlasst?
+Welche Fähigkeit von {x} braucht ihr im Alter am dringendsten?
+Wie möchtest du deinen nächsten runden Geburtstag feiern?
+Welches Lied soll laufen, wenn ihr einmal richtig groß feiert?
+Was möchtest du nächstes Jahr um diese Zeit über dich sagen können?
+Welchen Traum hast du aufgegeben und denkst trotzdem noch daran?
+Was wäre ein guter Grund, noch einmal umzuziehen?
+Welches Parfum, Shampoo oder T-Shirt von {x} riecht am besten?
+Wann hattest du zuletzt Schmetterlinge im Bauch wegen {x}?
+Was macht {x} mit den Händen, das du gern beobachtest?
+Welcher Ort wäre für einen Kuss längst überfällig?
+Welche Stelle massiert {x} am besten?
+Was ist die beste Art, von {x} geweckt zu werden?
+Welche kleine Geste von {x} wirkt bei dir jedes Mal?
+Wie lange hältst du es aus, {x} anzuschauen, ohne zu lachen?
+Bei welchem Lied möchtest du mit {x} in der Küche tanzen?
+Was wäre eine Überraschung, mit der {x} dich sofort erwischt?
+Großer oder kleiner Löffel, und wer schummelt?
+Welches Outfit sollte {x} für euren nächsten Abend auswählen?
+Welcher Spitzname für {x} darf niemals nach draußen dringen?
+Was schreibst du {x} am liebsten, wenn ihr euch erst abends seht?
+Welchen Abend mit {x} würdest du sofort wiederholen, ohne etwas zu ändern?
+Ihr dürft einen Tag lang eine Stadt regieren. Was führt ihr ein?
+Wenn du ein Jahr lang nur drei Gerichte essen dürftest: Welche wären es?
+Du kannst einem Tier eine einzige Frage stellen. Welchem, und was fragst du?
+Welche Erfindung fehlt der Menschheit noch?
+Ihr zieht für ein Jahr auf einen Leuchtturm. Was wird zuerst zum Problem?
+Du darfst eine Mahlzeit aus deiner Vergangenheit noch einmal essen. Welche?
+Welchen Tag im Kalender würdest du verdoppeln und welchen streichen?
+Wenn eure Beziehung ein Buch wäre: Wie hieße das aktuelle Kapitel?
+Mit wem würdest du für einen Tag den Beruf tauschen?
+Welches Geheimnis der Welt würdest du gern aufgeklärt bekommen?
+Du schreibst {x} einen Zettel für die Jackentasche. Was steht drauf?
+Welche drei Dinge aus dieser Woche würdest du in ein Einmachglas stecken?
+Wie erklärst du einem Außerirdischen, was {x} und du den ganzen Tag macht?`.split('\n');
+// Ab diesem Tag gelten die ersten n Fragen. step ist teilerfremd zu n: Jede kommt dran, bevor sich eine wiederholt.
+const PLAN = [{ from: '2026-12-27', n: 411, step: 163 }, { from: '', n: 211, step: 83 }];
 export function questionFor(day) {
-  const [y, m, d] = day.split('-').map(Number), n = Date.UTC(y, m - 1, d) / 864e5;
-  return QUESTIONS[(((n * STEP) % N) + N) % N];
+  const [y, m, d] = day.split('-').map(Number), t = Date.UTC(y, m - 1, d) / 864e5, { n, step } = PLAN.find(p => day >= p.from);
+  return QUESTIONS[(((t * step) % n) + n) % n];
 }
 export const withName = (q, name) => q.replaceAll('{x}', name || 'Schatz');

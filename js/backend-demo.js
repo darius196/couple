@@ -4,7 +4,7 @@
 // enableCalendar() -> https-URL, exportData() -> Objekt
 import { addDays, toDay, weekStart } from './dates.js';
 import { keyOf } from './store.js';
-const K = 'bby-demo-5', B = 'blue', O = 'orange';
+const K = 'bby-demo-6', B = 'blue', O = 'orange';
 const at = (day, h, m = 0) => { const [y, mo, d] = day.split('-').map(Number); return new Date(y, mo - 1, d, h, m).toISOString(); };
 function seed() {
   const t = toDay(), y = +t.slice(0, 4) + (t.slice(5) > '10-01' ? 1 : 0), D = n => addDays(t, n), now = new Date().toISOString();
@@ -14,7 +14,8 @@ function seed() {
     couple: [{ id: 1, start_date: D(-343), calendar_url: null, gist_id: null }],
     goals: [g(1, 'Zusammen 10 km laufen', 'fitness', y, `${y}-06-14`, 35, null, .06, .04, 'Ohne Gehpause, Tempo egal.'), g(2, 'Zwei Wochen Portugal', 'reisen', y, `${y}-09-01`, 20, null, .55, .10),
       g(3, 'Notgroschen auf 3.000 Euro', 'geld', y, `${y}-12-01`, 60, null, .10, .40), g(4, 'Italienisch A2', 'lernen', y, `${y}-10-30`, 10, O, .56, .47), g(5, 'Balkon bepflanzen', 'zuhause', y, `${y}-05-01`, 0, B, .30, .72), g(6, 'Ein Haus mit Garten', 'zuhause', null, null, 0, null, .5, .5)],
-    notes: [{ id: 'n1', title: 'Einkauf', body: '[ ] Hafermilch\n[x] Zitronen\n[ ] Kaffee', pinned: true, created_by: O, created_at: now, updated_at: now }, { id: 'n2', title: 'Geschenk für Mama', body: 'Der Laden am Markt hat bis 18 Uhr auf. Nimm die blaue Vase.', pinned: false, created_by: B, created_at: now, updated_at: now }],
+    folders: [{ id: 'f1', name: 'Haushalt', created_by: O, created_at: now }, { id: 'f2', name: 'Urlaub Lissabon', created_by: B, created_at: now }],
+    notes: [{ id: 'n3', title: 'Lissabon, grober Plan', body: '# Tag 1\nAnkommen, Koffer abstellen, Alfama zu Fuß.\nAbends Fado, aber nur wenn wir nicht umfallen.\n\n# Tag 2\n- Pastéis in Belém, vor 10 Uhr wegen der Schlange\n- Kloster\n- Mit der Fähre rüber und zurück\n\n# Packen\n[x] Ausweise\n[ ] Adapter braucht man nicht, trotzdem prüfen\n[ ] Bequeme Schuhe', folder: 'f2', pinned: false, created_by: B, created_at: now, updated_at: now, edited_at: at(D(-1), 20) }, { id: 'n1', folder: 'f1', title: 'Einkauf', body: '[ ] Hafermilch\n[x] Zitronen\n[ ] Kaffee', pinned: true, created_by: O, created_at: now, updated_at: now }, { id: 'n2', title: 'Geschenk für Mama', body: 'Der Laden am Markt hat bis 18 Uhr auf. Nimm die blaue Vase.', pinned: false, created_by: B, created_at: now, updated_at: now }],
     answers: [{ day: t, member: O, body: 'Als du im Regen auf mich gewartet hast.', created_at: now }, { day: D(-1), member: O, body: 'Pfannkuchen, immer.', created_at: now }, { day: D(-1), member: B, body: 'Der Linseneintopf von deiner Oma.', created_at: now }],
     answer_marks: [{ day: t, member: O }, { day: D(-1), member: O }, { day: D(-1), member: B }],
     moods: [-6, -5, -4, -3, -2, -1].flatMap((n, i) => [{ day: D(n), member: B, level: [3, 4, 2, 3, 4, 5][i], word: '', updated_at: now }, { day: D(n), member: O, level: [4, 4, 3, 2, 4, 4][i], word: '', updated_at: now }]).concat({ day: t, member: O, level: 4, word: 'ausgeschlafen', updated_at: now }),

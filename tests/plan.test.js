@@ -2,7 +2,7 @@ process.env.TZ = 'Europe/Berlin';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { boardRatio, clampPos, crowded, defaultYear, diff, fitDeadline, freeSpot, overlap, tidy } from '../js/screens/board.js';
-import { continueCheck, insertCheck, matches, parseLines, toggleLine } from '../js/screens/notes.js';
+import { continueCheck, continueList, folderOf, groupNotes, headline, insertCheck, merge3, preview, togglePrefix, matches, parseLines, toggleLine } from '../js/screens/notes.js';
 import { atLocal, clashes, isoWeek, monthCount, monthGrid, nextStatus, repeatStarts, weekDays } from '../js/screens/gym.js';
 import { sortDates } from '../js/screens/datenight.js';
 import { drawIdea, filterIdeas, IDEAS } from '../js/date-ideas.js';
@@ -29,6 +29,20 @@ test('Notizen: Haken', () => {
   assert.deepEqual(insertCheck('', 0), { text: '[ ] ', pos: 4 }); assert.deepEqual(insertCheck('a\nb', 3), { text: 'a\n[ ] b', pos: 7 }); assert.equal(insertCheck('[ ] a', 5).text, '[ ] a\n[ ] ');
   assert.deepEqual(continueCheck('[ ] a', 5), { text: '[ ] a\n[ ] ', pos: 10 }); assert.deepEqual(continueCheck('[ ] a\n[ ] ', 10), { text: '[ ] a\n', pos: 6 });
   assert.equal(continueCheck('a', 1), null); assert.ok(matches({ title: 'Käse', body: 'im KÜHLSCHRANK' }, 'kühl käse'));
+});
+test('Notizen: gleichzeitig geschrieben', () => {
+  assert.equal(merge3('a\nb\nc', 'A\nb\nc', 'a\nb\nC'), 'A\nb\nC'); assert.equal(merge3('a\nb', 'x\nb', 'y\nb'), null);
+  assert.equal(merge3('a', 'a', 'b'), 'b'); assert.equal(merge3('a', 'b', 'a'), 'b'); assert.equal(merge3('a\nb\nc', 'a\nb\nc\nd', 'neu\na\nb\nc'), 'neu\na\nb\nc\nd');
+  assert.equal(merge3('a', 'a\nb', 'a\nc'), null); assert.equal(merge3('', 'x', 'y'), null);
+  assert.equal(merge3('a\nb', 'a\nb\nm', 'o\na\nb\nm'), 'o\na\nb\nm'); // gleiche Zeile nicht doppelt
+  assert.equal(merge3('1\n2\n3\n4\n5', '1\nzwei\n3\n4\n5\n6', '0\n1\n2\n3\n5'), '0\n1\nzwei\n3\n5\n6');
+});
+test('Notizen: Format, Ordner, Gruppen', () => {
+  assert.deepEqual(togglePrefix('a\nb', 3, '# '), { text: 'a\n# b', pos: 5 }); assert.deepEqual(togglePrefix('a\n# b', 5, '# '), { text: 'a\nb', pos: 3 }); assert.equal(togglePrefix('[ ] b', 5, '- ').text, '- b');
+  assert.deepEqual(continueList('- a', 3), { text: '- a\n- ', pos: 6 }); assert.deepEqual(continueList('- a\n- ', 6), { text: '- a\n', pos: 4 });
+  assert.equal(folderOf({ folder: 'weg' }, [{ id: 'f' }]), null); assert.equal(headline({ title: '', body: '\n# Hallo\nWelt' }), 'Hallo'); assert.equal(preview({ title: '', body: '# Hallo\n[ ] Welt' }), 'Welt');
+  const n = (id, d, pinned) => ({ id, pinned, edited_at: atLocal(d, '12:00') });
+  assert.deepEqual(groupNotes([n(1, '2026-12-25'), n(2, '2026-12-24'), n(3, '2026-12-20'), n(4, '2026-12-01'), n(5, '2026-10-01'), n(6, '2025-10-01'), n(7, '2025-01-01', true)], '2026-12-25').map(g => g[0]), ['Angeheftet', 'Heute', 'Gestern', 'Letzte 7 Tage', 'Letzte 30 Tage', 'Oktober', 'Oktober 2025']);
 });
 test('Gym: Wochen über Zeitumstellung und Jahreswechsel', () => {
   assert.equal(weekDays('2026-03-23')[6], '2026-03-29'); assert.equal(isoWeek('2027-01-01'), 53); assert.equal(isoWeek('2026-01-01'), 1); assert.equal(isoWeek('2026-12-25'), 52);

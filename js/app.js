@@ -17,7 +17,7 @@ import { Settings } from './screens/settings.js';
 const ROUTES = { heute: Today, pinnwand: Board, gym: Gym, briefe: Letters, mehr: More, notizen: Notes, dates: DateNight,
   countdowns: Countdowns, fragen: Questions, stimmung: Mood, einstellungen: Settings };
 const TABS = [['heute', 'Heute'], ['pinnwand', 'Pinnwand'], ['gym', 'Gym'], ['briefe', 'Briefe'], ['mehr', 'Mehr']];
-const route = () => { const r = location.hash.replace(/^#\/?/, ''); return ROUTES[r] ? r : 'heute'; };
+const route = () => { const r = location.hash.replace(/^#\/?/, '').split('/')[0]; return ROUTES[r] ? r : 'heute'; };
 
 function Shell() {
   const s = useStore(), [r, set] = useState(route);

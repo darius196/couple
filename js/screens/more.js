@@ -7,7 +7,7 @@ import { upcoming } from './countdowns.js';
 
 export function More() {
   const s = useStore(), now = useNow(), today = toDay(new Date(now)), name = s.partner?.name;
-  const note = s.rows('notes').sort((a, b) => a.updated_at < b.updated_at ? 1 : -1)[0];
+  const note = s.rows('notes').sort((a, b) => (a.edited_at || a.updated_at) < (b.edited_at || b.updated_at) ? 1 : -1)[0];
   const dates = s.rows('dates'), date = dates.filter(d => d.status === 'planned' && d.at && Date.parse(d.at) + 108e5 > now).sort((a, b) => a.at < b.at ? -1 : 1)[0], ideas = dates.filter(d => d.status === 'idea').length;
   const c = upcoming(s, today)[0], q = answersOf(s, today), a = moodOf(s, today, s.userId), b = moodOf(s, today, s.partner?.id);
   const items = [

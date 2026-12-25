@@ -28,7 +28,9 @@ großen Zahl und die Fläche der Pinnwand, sonst nirgends. Farbe steht für Pers
 - couple: id=1, start_date (date|null), calendar_url (string|null), gist_id, calendar_split (Abos je Person angelegt)
 - goals: title, detail, category ('wir'|'reisen'|'fitness'|'geld'|'zuhause'|'lernen'), year (int|null = ohne Jahr/irgendwann),
   deadline (date|null), progress 0..100, done_at (ts|null), owner (member id|null = beide), x,y (0..1 Position auf Pinnwand), created_by
-- notes: title, body, pinned bool, created_by, updated_at. Beide sehen und bearbeiten alles. Zeilen "[ ] "/"[x] " sind abhakbar.
+- folders: name, created_by. Ordner für Notizen, für beide gleich.
+- notes: title, body, folder (folder id|null), pinned bool, created_by, updated_at, edited_at (letzte Textänderung), rev/parent (Fassung und ihr Vorgänger, zum Zusammenführen).
+  "# " am Zeilenanfang = Zwischentitel, "- " = Liste. Beide sehen und bearbeiten alles. Zeilen "[ ] "/"[x] " sind abhakbar.
 - answers: day, member, body, question (Text der Frage, mit {x} für den Namen). PK (day, member). Antwort des Partners ist erst lesbar, wenn man selbst geantwortet hat (das Backend filtert in list('answers')).
 - answer_marks: day, member. Zeigt nur, DASS geantwortet wurde. Vom Backend abgeleitet.
 - moods: day, member, level 1..5, word (kurz, optional), updated_at. PK (day, member).

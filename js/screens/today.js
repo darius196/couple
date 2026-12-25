@@ -78,10 +78,10 @@ function NewNote({ onClose }) {
 let noteDraft = { title: '', body: '' };
 function Rail() {
   const s = useStore(), [add, setAdd] = useState(false);
-  const notes = s.rows('notes').sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (a.updated_at < b.updated_at ? 1 : -1)).slice(0, 12);
+  const notes = s.rows('notes').sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || ((a.edited_at || a.updated_at) < (b.edited_at || b.updated_at) ? 1 : -1)).slice(0, 12);
   return html`<section class="e-rail"><div class="row between"><h2><a href="#/notizen">Notizleiste</a></h2><button class="btn plain" onClick=${() => setAdd(true)}>Neue Notiz</button></div>
-    ${notes.length > 0 && html`<ul tabindex="0" aria-label="Notizen">${notes.map(n => { const lines = (n.body || '').split('\n').filter(l => l.trim()), by = s.member(n.created_by);
-      return html`<li key=${n.id}><a href="#/notizen">${n.title && html`<strong>${n.title}</strong>`}
+    ${notes.length > 0 && html`<ul tabindex="0" aria-label="Notizen">${notes.map(n => { const lines = (n.body || '').split('\n').filter(l => l.trim()).map(l => l.replace(/^(# |- )/, '')), by = s.member(n.created_by);
+      return html`<li key=${n.id}><a href=${`#/notizen/alle/${n.id}`}>${n.title && html`<strong>${n.title}</strong>`}
         ${lines.slice(0, 5).map((l, i) => { const m = l.match(/^\[( |x)\] ?(.*)$/i); return html`<span key=${i} class=${m ? 'chk' + (m[1] === ' ' ? '' : ' done') : ''}>${m ? html`<i aria-hidden="true"></i>${m[2]}` : l}</span>`; })}
         ${lines.length > 5 && html`<small>und ${lines.length - 5} weitere</small>`}${by && html`<span class="by"><${Who} member=${by} /></span>`}</a></li>`; })}</ul>`}
     ${!notes.length && html`<p class="soft">Noch hängt hier nichts. Was ihr anheftet, seht ihr beide sofort.</p>`}
